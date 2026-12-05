@@ -67,7 +67,7 @@ auth-sdk-m8                         platform SDK
 └── fa-auth-m8                      issuer; direct auth-sdk-m8 floor + lock
 
 ai-sdk-m8                           platform SDK (no auth-sdk-m8 or fastapi-m8 pin)
-├── ai-gateway-m8                   ai-sdk-m8[jobcontext] floor + lock (plan branch, 2026-10-20)
+├── ai-gateway-m8                   ai-sdk-m8[jobcontext] floor + lock (main, 0.3.0, 2026-12-05)
 └── doctools-m8                     sandbox/provenance extras name ai-sdk-m8[jobcontext], no version floor
 
 service images ──► compose stacks (five repositories + operator-local rpi_server)
@@ -92,6 +92,11 @@ not yet merged to `main`; `main` still carries the scaffold pins
 - Lock: `fastapi-m8==4.6.0`, `auth-sdk-m8==3.2.1` and `ai-sdk-m8==0.2.0`.
   They moved in one narrow `--upgrade-package` change (AI-gateway plan
   `T8`).
+- Re-measured on 2026-12-05 from `origin/main` `ba2dae9`. The floor is now
+  `ai-sdk-m8[jobcontext]>=0.3.0,<0.4.0` and the lock `ai-sdk-m8==0.3.0`;
+  `fastapi-m8==4.6.0` and `auth-sdk-m8==3.2.1` are unchanged. The
+  `ai-sdk-m8` entry moved alone, with a narrow `--upgrade-package`, in PR #29
+  (AI-gateway plan `T14a`).
 - It is in Phase 3 and the checker. Its image enters Phase 5 with its first
   compose stack, and none exists yet.
 
@@ -105,6 +110,12 @@ into it. An `ai-sdk-m8` release cascades into two consumers:
 - `doctools-m8`: its `sandbox` and `provenance` extras name
   `ai-sdk-m8[jobcontext]` with no version floor. The doctools plan sets that
   floor when it pins the published SDK.
+
+The first such cascade was `ai-sdk-m8` `0.3.0` (2026-12-05), which added the
+C-01 OCR digest helpers. `ai-gateway-m8` moved its floor and lock as above.
+`doctools-m8` was unaffected, re-measured from `origin/main` the same day:
+its extras still carry no floor. The media plan's `T59`/`T61` take
+`ai-sdk-m8>=0.3.0` when they add that edge.
 
 **`doctools-m8`** (`0.1.0`, dependency `pydantic` only) has no consumer pin
 yet. `media-service-m8` does not depend on it on `origin/main`, measured

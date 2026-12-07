@@ -14,7 +14,7 @@ copy of either. The Dockerfiles carry the form; they do not define it.
 
 ## Scope
 
-The five service images and the files that build them:
+The six service images and the files that build them:
 
 | Repository | Dockerfile(s) |
 | --- | --- |
@@ -23,10 +23,16 @@ The five service images and the files that build them:
 | `reparto-docente-m8` | `reparto_service/Dockerfile` |
 | `media-service-m8` | `media_service/Dockerfile` |
 | `media-worker-m8` | `worker/Dockerfile` |
+| `ai-gateway-m8` | `ai_gateway/Dockerfile` |
 
 `fa-auth-m8`'s two extra files are the same block in the same repository —
 its `curl` hand-raise (`83e5b1d`) touched all three at once — and are held to
 the form for that reason; the published image is built from the first.
+
+`ai-gateway-m8` joined the scope with its first published image, `0.2.0`
+(2026-12-07, the AI-gateway plan's `T35`). Its Dockerfile already carried the
+form and the ratified digest: the read command below gave one digest and one
+`RUN` block across the six.
 
 ## Decision 1 — the one form
 
@@ -86,15 +92,15 @@ Dockerfiles because, on a shared current digest, no package leads the base.
 
 ## Decision 2 — base digests move together
 
-All five images pin **the same** `python:3.14-slim` digest, raised in one
-change across the five repositories:
+All six images pin **the same** `python:3.14-slim` digest, raised in one
+change across the six repositories:
 
 - **on advisory** — whenever a `trivy-image` gate (`CRITICAL,HIGH`,
   `ignore-unfixed: true`, the fleet's settings) goes red on a base-image
-  package in any one of the five, the fix is a fleet digest raise, not a
+  package in any one of the six, the fix is a fleet digest raise, not a
   pin in the repository that happened to build first; and
 - **on cadence** — otherwise at each service's next release, taking the
-  other four along, so the fleet never carries more than one digest for
+  other five along, so the fleet never carries more than one digest for
   longer than one release window.
 
 Never one repository alone: the measured state at ratification was four
@@ -105,7 +111,7 @@ so one advisory produced three outcomes. The read command:
 ```bash
 for f in fa-auth-m8/auth_user_service/Dockerfile prompt-engine-m8/promt_engine_service/Dockerfile \
          reparto-docente-m8/reparto_service/Dockerfile media-service-m8/media_service/Dockerfile \
-         media-worker-m8/worker/Dockerfile; do
+         media-worker-m8/worker/Dockerfile ai-gateway-m8/ai_gateway/Dockerfile; do
   grep -o 'python:3.14-slim@sha256:[0-9a-f]\{12\}' "$f" | sort -u | tr '\n' ' '; echo "$f"
 done
 # one digest, one line each; and the RUN blocks are identical:

@@ -30,7 +30,7 @@ Workspace invariant: [`CFG-SINGLE-WORKSPACE-OWNER`](../architecture.md#cfg-singl
   [dependency cascade](dependency-cascade.md).
 - Object-storage backend contract, default and validated fallback:
   [object storage](object-storage.md).
-- Debian patch-layer form of the five service images and the base-digest
+- Debian patch-layer form of the six service images and the base-digest
   rule: [debian patch layer](debian-patch-layer.md).
 - The full ownership index: [workspace README](../README.md).
 

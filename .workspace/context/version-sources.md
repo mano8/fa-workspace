@@ -45,7 +45,7 @@ release state.
 | `pyproject.toml` `[project] version` literal | `auth-sdk-m8` 3.2.1 · `fastapi-m8` 4.6.0 — read from `origin/main` 2026-10-20 · `media-sdk-m8` 1.0.0 · `security-tests-m8` 0.7.0 |
 | `pyproject.toml` `dynamic` → `__init__.__version__` | `imgtools_m8` 2.1.3 — read from `origin/main` 2026-09-26 |
 | `pyproject.toml` `[project] version` literal — registered 2026-10-17 | `ai-sdk-m8` 0.3.0 — read from `origin/main` 2026-12-05 · `doctools-m8` 0.1.0 — read from `origin/main` 2026-10-20 |
-| package `__init__.__version__` only (no pyproject version) — registered 2026-10-17 | `ai-gateway-m8` (`ai_gateway`) 0.1.0 — read from `origin/main` 2026-10-20; re-surfaced as `SERVICE_VERSION` in `ai_gateway/core/config.py` |
+| package `__init__.__version__` only (no pyproject version) — registered 2026-10-17 | `ai-gateway-m8` (`ai_gateway`) 0.2.0 — read from `origin/main` 2026-12-07 (tag `v0.2.0`); re-surfaced as `SERVICE_VERSION` in `ai_gateway/core/config.py` |
 | package `__init__.__version__` only (no pyproject version) | `fa-auth-m8` (`auth_user_service`) 2.2.3 · `media-service-m8` (`media_service`) 3.0.2 · `media-worker-m8` (`worker`) 1.0.2 · `prompt-engine-m8` (`promt_engine_service`) 2.2.1 · `reparto-docente-m8` (`reparto_service`) 2.2.2 — read from `origin/main` 2026-09-22 (`media-worker-m8` re-read 2026-09-26); the three consumers re-surface it as `SERVICE_VERSION` in `<pkg>/core/config.py`. `fa-auth-m8` also carries the string in `examples/fastapi_full/__init__.py` and `examples/fastapi_minimal/__init__.py`, which move with it |
 
 ## Published release vs working-tree version
@@ -75,7 +75,7 @@ one-bump-per-unpublished-release rule.
 | `reparto-docente-m8` | 2.2.2 | 2.2.2 | — published (2026-09-26, tag `v2.2.2` = `main` `169121b`; `tepochtli/reparto-docente-m8:2.2.2` pulled, `__version__` `2.2.2`). Carries `B27`, `B28`, `B30` and `B32` |
 | `fa-ui-m8` | — never published | 0.1.0 | pending |
 | `ai-sdk-m8` | 0.3.0 | 0.3.0 | — published (2026-12-05, tag `v0.3.0` = `main` `c5b2dd8`, PR #11; PyPI `latest` `0.3.0`, uploaded by the `PiPy.yml` Trusted Publishing workflow; SPDX SBOM on the GitHub release). `0.2.0` (2026-10-20, `e1003f8`, PR #6) and the `0.1.0` scaffold (2026-10-18, `ba230de`) precede it |
-| `ai-gateway-m8` | 0.1.0 | 0.1.0 | — published (2026-10-18, tag `v0.1.0` = `ae8d125`, an ancestor of `main` `6edea4d`; `tepochtli/ai-gateway-m8:0.1.0` on Docker Hub, digest `sha256:13d00513…`, not pulled). The scaffold release |
+| `ai-gateway-m8` | 0.2.0 | 0.2.0 | — published (2026-12-07, tag `v0.2.0` = `main` `d2f5f9b`, PR #47, issue #46; `tepochtli/ai-gateway-m8:0.2.0` digest `sha256:5cf4222a…` (amd64, arm64), pulled, in-container `__version__` `0.2.0`; signature and SLSA provenance verified on the digest before the tags and again on read-back; SPDX SBOM and Trivy report on the GitHub release). The AI-gateway plan's `T35`. `0.1.0` (2026-10-18, tag `v0.1.0` = `ae8d125`, digest `sha256:13d00513…`) was the scaffold release |
 | `doctools-m8` | 0.1.0 | 0.1.0 | — published (2026-10-18, tag `v0.1.0` = `c81fb5b`, an ancestor of `main` `522449e`; PyPI `latest` `0.1.0`). The scaffold release |
 | `astro-ui-m8` | 1.5.3 | 1.5.3 | — published (2026-09-27, tag `v1.5.3` = `main` `6ec692b`, PR #19; npm `latest` `1.5.3`; tarball ships `lucide-react` peer `^1.28.0`, no longer exactly `1.28.0`). Adds the fleet's dependency compatibility gate and `.npmrc` (see *Wave 10* below). `1.5.2` (PR #18, `a4a14b8`) was the first tarball to ship `CHANGELOG.md` (`G38`) |
 | `astro-auth-m8` | 2.7.2 | 2.7.2 | — published (2026-09-27, tag `v2.7.2` = `main` `3403f99`, PR #33; npm `latest` `2.7.2`; tarball ships ui `^1.5.3`, peers `@astrojs/react` `^6.0.1 \|\| ^7.0.0` and `@astrojs/starlight` `^0.41.3 \|\| ^0.42.0`, `testedServiceVersion` `2.2.3`). Patch (`Wave 10`). `2.7.1` (PR #32, `eee73b9`) tracked `astro-ui-m8` `1.5.2` (`B39`); `2.7.0` (PR #29, `a5273f6`) tracked `fa-auth-m8` `2.2.3` (`B31`) |
@@ -1690,6 +1690,35 @@ and Docker Hub.
     helpers. Its consumers are `ai-gateway-m8` (`requirements_base.txt`
     still names `>=0.2.0,<0.3.0`; the pin and lock move when it switches
     to the helpers) and the media plan's `T59`/`T61`.
+
+### The `ai-gateway-m8` 0.2.0 release (2026-12-07)
+
+The AI-gateway plan's `T35`. It is `0.2.0` because `0.1.0` is the empty
+scaffold.
+
+- Tag `v0.2.0` = `main` `d2f5f9b`, the merge of PR #47 (issue #46). The
+  GitHub release carries `sbom.spdx.json` and `trivy-results.json`.
+- `tepochtli/ai-gateway-m8:0.2.0`, `0.2`, `0` and `latest` all name
+  `sha256:5cf4222a…` (amd64 and arm64). Pulled by digest and run with
+  `--network none`: `__version__` `0.2.0`, user `1000:1000`,
+  `org.opencontainers.image.revision` `d2f5f9b`.
+- The `Publish Docker Image` run (`47776085626`) pushed by digest only, ran
+  `cosign verify` and `gh attestation verify` on that digest, then added the
+  four tags and checked that each names it (the plan's `T34f`). The
+  read-back repeated both checks with cosign `v3.0.6`, the workflow's
+  version: the keyless signature and the SLSA v1 provenance verify under
+  `docker-publish.yaml@refs/tags/v0.2.0`, and the provenance names commit
+  `d2f5f9b`.
+- The image carries `fastapi-m8` 4.7.0, `auth-sdk-m8` 3.3.0 and
+  `ai-sdk-m8` 0.3.1 (SBOM, 131 packages).
+- The release's SBOM and Trivy report come from the run's amd64 scan build,
+  not from the pushed digest. Trivy 0.75.0 on the pushed digest, both
+  platforms, database of 2026-12-07: no vulnerability with a fix at any
+  severity; 47 HIGH without a fix in Debian, which the fleet's
+  `ignore-unfixed` gate admits.
+- The image joins the [Debian patch-layer](debian-patch-layer.md) scope
+  (six images): the fleet's base digest `caaf35…` and the identical `RUN`
+  block.
 
 ## One documented read command per mechanism
 

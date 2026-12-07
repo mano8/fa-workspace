@@ -24,7 +24,7 @@ owned and usable outside this checkout.
   the fleet's `.markdownlint` config file format and canonical `CHANGELOG.md`
   release-heading form.
 - [`context/debian-patch-layer.md`](context/debian-patch-layer.md) owns the
-  one Debian patch-layer form the five service images carry and the rule
+  one Debian patch-layer form the six service images carry and the rule
   that their base digests move together.
 - [`context/dependency-cascade.md`](context/dependency-cascade.md) owns the
   order and touchpoints of a release cascade from `auth-sdk-m8` /

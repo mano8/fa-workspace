@@ -29,18 +29,17 @@ permissions:
 
 env:
   # Must match EXPECTED_*_VERSION in scripts/conformance/local_package_matrix.py.
-  SDK_REF: v3.1.0
-  FASTAPI_REF: v4.2.1
-  # 2.0.0 was tagged and released on 2026-07-31 (P9-12), so the issuer is now
-  # pinned to the published tag like the other two, not to a release branch.
-  ISSUER_REF: v2.0.0
+  # The published platform matrix (moved 2026-12-07 from 3.1.0 / 4.2.1 / 2.0.0).
+  SDK_REF: v3.3.0
+  FASTAPI_REF: v4.7.0
+  ISSUER_REF: v2.3.0
   # The reparto seam (§13.2a): the plugin's declared contract table is compared
-  # with the service's tracked served-API-surface artifact. Both sides track the
-  # in-flight three-stage line — their newest tags (v1.1.0 / v1.0.0) predate the
-  # 2.0.0 contract entirely — and move to tags when that line is released, the
-  # same way ISSUER_REF did.
-  REPARTO_SERVICE_REF: integration/three-stage-stack-aligned
-  REPARTO_PLUGIN_REF: feat/docentes-lan-read-mode
+  # with the service's tracked served-API-surface artifact. Both sides tracked
+  # the three-stage line's branches until it was released; both branch tips are
+  # now inside published tags (service v2.2.2+, plugin v2.3.2+), so both pin
+  # their newest release, like ISSUER_REF. They move when either side releases.
+  REPARTO_SERVICE_REF: v2.2.4
+  REPARTO_PLUGIN_REF: v2.3.4
   RUFF_VERSION: 0.16.0
 
 jobs:

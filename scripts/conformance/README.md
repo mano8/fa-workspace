@@ -14,8 +14,8 @@ checksum-verified fixture matrix (`FIXTURE-01`).
 ## What it proves
 
 1. **Local-package matrix (dependency order).** `auth_sdk_m8` → `fastapi_m8` →
-   `fa-auth-m8`/examples resolve at the intended versions (SDK `3.1.0`, fastapi
-   `4.2.1`, issuer `2.0.0`), each import is *version-identical* to the
+   `fa-auth-m8`/examples resolve at the intended versions (SDK `3.3.0`, fastapi
+   `4.7.0`, issuer `2.3.0`), each import is *version-identical* to the
    in-workspace source of truth, and each declared dependency floor admits the
    installed platform version. A shadowing copy at a different version, a
    drifted version, or an excluding floor fails closed.
@@ -60,6 +60,9 @@ checksum-verified fixture matrix (`FIXTURE-01`).
 6. **Reparto declared contract vs served surface (§13.2a).** Every method+path
    pair `astro-reparto-m8`'s `src/runtime/compatibility.ts` declares is served
    by `reparto-docente-m8`, and the two agree on the contract version. The
+   plugin's `REPARTO_CONTRACT_VERSION` is read as a plain string or as a
+   template literal whose every `${NAME}` is a string constant of the same file
+   (the form since 2026-08-16); anything else fails closed. The
    withdrawn item `DELETE` on teaching activities and group-subject cells is
    absent from **both** sides and the §20.12 `retire` action present on both —
    a named regression, because the plugin declared and called those two
@@ -100,13 +103,13 @@ children — so
 checks each child out beside the root at the exact ref of the version matrix
 above (`SDK_REF` / `FASTAPI_REF` / `ISSUER_REF`) before installing the platform
 packages. Those refs and the `EXPECTED_*_VERSION` constants must move together;
-the unit tests fail if either side drifts. The issuer ref tracks its release
-branch until `2.0.0` is tagged.
+the unit tests fail if either side drifts. All three are published tags; each
+release cascade moves them in its Phase 7.
 
 The reparto seam adds two more checkouts, `REPARTO_SERVICE_REF` and
-`REPARTO_PLUGIN_REF`, both tracking the in-flight three-stage line — their
-newest tags predate the `2.0.0` contract — and both moving to tags when that
-line is released. Both repositories live in the `DocentesTools` organisation,
+`REPARTO_PLUGIN_REF`. They tracked the three-stage line's branches until it was
+released; both now pin published tags (`v2.2.4` and `v2.3.4`), moved when
+either side releases. Both repositories live in the `DocentesTools` organisation,
 so those two steps read a `REPARTO_READ_TOKEN` secret; the job's own
 `GITHUB_TOKEN` has no access there. Without the secret the checkouts fail and
 the harness reports its fail-closed missing-checkout error, which is the

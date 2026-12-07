@@ -305,10 +305,12 @@ Workspace-owned, so a `fa-workspace` change (still under authorization):
 | `scripts/conformance/local_package_matrix.py` `EXPECTED_SDK_VERSION` / `EXPECTED_FASTAPI_VERSION` / `EXPECTED_ISSUER_VERSION` | the platform matrix the conformance harness proves |
 | `.github/workflows/cross-repo-conformance.yml` `SDK_REF` / `FASTAPI_REF` / `ISSUER_REF` | the tags that harness checks out — they move with the constants above, never apart |
 
-The conformance pair was last moved on 2026-07-31 (`3.1.0` / `4.2.1` /
-`2.0.0`) and was not part of any later cascade; the checker reports it until
-it catches up. Moving it re-runs the harness against the new tags, which can
-fail on a real parity break — that failure is a cascade finding, not noise.
+The conformance pair moved on 2026-12-07 from `3.1.0` / `4.2.1` / `2.0.0`
+(2026-07-31, skipped by every cascade in between) to the published `3.3.0` /
+`4.7.0` / `2.3.0`, and the reparto refs from branches to the tags that contain
+them (`v2.2.4` / `v2.3.4`). Every later cascade moves it in Phase 7. Moving it
+re-runs the harness against the new tags, which can fail on a real parity
+break — that failure is a cascade finding, not noise.
 
 ## Checker
 

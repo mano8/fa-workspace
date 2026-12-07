@@ -4,7 +4,9 @@ Canonical owner of the **order** and the **touchpoints** of a release cascade
 that starts at a platform package — today `auth-sdk-m8` or `fastapi-m8` — and
 ends at the compose stacks, the client compatibility matrices and the
 workspace version matrix. The next cascade is a walk down this file, not a
-rediscovery of the fleet.
+rediscovery of the fleet. A `fa-auth-m8` release with no platform release
+behind it walks the same file from Phase 5 (its release is Phase 3), and an
+`astro-ui-m8` release from Phase 6's first layer.
 
 Workspace invariant: [`CFG-SINGLE-WORKSPACE-OWNER`](../architecture.md#cfg-single-workspace-owner)
 — no child repository or agent-specific directory keeps a competing copy of

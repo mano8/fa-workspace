@@ -15,7 +15,7 @@ checksum-verified fixture matrix (`FIXTURE-01`).
 
 1. **Local-package matrix (dependency order).** `auth_sdk_m8` → `fastapi_m8` →
    `fa-auth-m8`/examples resolve at the intended versions (SDK `3.3.0`, fastapi
-   `4.7.0`, issuer `2.3.0`), each import is *version-identical* to the
+   `4.7.0`, issuer `2.4.0`), each import is *version-identical* to the
    in-workspace source of truth, and each declared dependency floor admits the
    installed platform version. A shadowing copy at a different version, a
    drifted version, or an excluding floor fails closed.

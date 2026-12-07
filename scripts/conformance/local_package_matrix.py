@@ -36,7 +36,7 @@ from scripts.conformance import CheckResult, ConformanceError
 #: as a stale-matrix error rather than as a confusing resolution mismatch.
 EXPECTED_SDK_VERSION = "3.3.0"
 EXPECTED_FASTAPI_VERSION = "4.7.0"
-EXPECTED_ISSUER_VERSION = "2.3.0"
+EXPECTED_ISSUER_VERSION = "2.4.0"
 
 #: Where each platform package declares its own version, relative to the
 #: workspace root. Used for the version-identity check below.

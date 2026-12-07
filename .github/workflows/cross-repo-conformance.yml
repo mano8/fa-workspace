@@ -32,7 +32,7 @@ env:
   # The published platform matrix (moved 2026-12-07 from 3.1.0 / 4.2.1 / 2.0.0).
   SDK_REF: v3.3.0
   FASTAPI_REF: v4.7.0
-  ISSUER_REF: v2.3.0
+  ISSUER_REF: v2.4.0
   # The reparto seam (§13.2a): the plugin's declared contract table is compared
   # with the service's tracked served-API-surface artifact. Both sides tracked
   # the three-stage line's branches until it was released; both branch tips are

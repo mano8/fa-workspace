@@ -117,6 +117,31 @@ class ParseDeclaredContractTests(unittest.TestCase):
             operations["groupSubjects.retire"], ("POST", f"{CELL_ITEM}/retire")
         )
 
+    def test_reads_a_version_built_from_a_template_literal(self) -> None:
+        """The plugin's form since 2026-08-16 (``astro-reparto-m8`` ``99abbff``)."""
+        text = contract_source(
+            entry("teachingActivities.get", "GET", ACTIVITY_ITEM)
+        ).replace(
+            'export const REPARTO_CONTRACT_VERSION = "reparto-docente-m8@2.0.0";\n',
+            'export const REPARTO_CONTRACT_ID = "reparto-docente-m8";\n'
+            'export const REPARTO_CONTRACT_VERSION_NUMBER = "2.0.0";\n'
+            "export const REPARTO_CONTRACT_VERSION =\n"
+            "  `${REPARTO_CONTRACT_ID}@${REPARTO_CONTRACT_VERSION_NUMBER}` as const;\n",
+        )
+        version, operations = parse_declared_contract(text)
+        self.assertEqual(version, "reparto-docente-m8@2.0.0")
+        self.assertEqual(operations, {"teachingActivities.get": ("GET", ACTIVITY_ITEM)})
+
+    def test_a_template_naming_an_unknown_constant_fails_closed(self) -> None:
+        text = contract_source(
+            entry("teachingActivities.get", "GET", ACTIVITY_ITEM)
+        ).replace(
+            'export const REPARTO_CONTRACT_VERSION = "reparto-docente-m8@2.0.0";\n',
+            "export const REPARTO_CONTRACT_VERSION = `${imported.version}`;\n",
+        )
+        with self.assertRaises(ConformanceError):
+            parse_declared_contract(text)
+
     def test_missing_version_fails_closed(self) -> None:
         with self.assertRaises(ConformanceError):
             parse_declared_contract("export const NOTHING = 1;\n")

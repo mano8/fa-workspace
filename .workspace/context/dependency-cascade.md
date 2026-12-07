@@ -4,7 +4,9 @@ Canonical owner of the **order** and the **touchpoints** of a release cascade
 that starts at a platform package — today `auth-sdk-m8` or `fastapi-m8` — and
 ends at the compose stacks, the client compatibility matrices and the
 workspace version matrix. The next cascade is a walk down this file, not a
-rediscovery of the fleet.
+rediscovery of the fleet. A `fa-auth-m8` release with no platform release
+behind it walks the same file from Phase 5 (its release is Phase 3), and an
+`astro-ui-m8` release from Phase 6's first layer.
 
 Workspace invariant: [`CFG-SINGLE-WORKSPACE-OWNER`](../architecture.md#cfg-single-workspace-owner)
 — no child repository or agent-specific directory keeps a competing copy of
@@ -72,9 +74,18 @@ ai-sdk-m8                           platform SDK (no auth-sdk-m8 or fastapi-m8 p
 
 service images ──► compose stacks (five repositories + operator-local rpi_server)
 service versions ─► astro plugin compatibility.ts ─► plugin patch releases
-plugin releases ──► fa-ui-m8/app floors
 everything ───────► .workspace/context/version-sources.md
+
+astro-ui-m8                         shared UI library (no backend)
+└── astro-auth-m8                   dependency astro-ui-m8; tracks fa-auth-m8
+    ├── astro-media-m8              dependency astro-ui-m8 + peer astro-auth-m8; tracks media-service-m8
+    ├── astro-prompt-m8             dependency astro-ui-m8 + peer astro-auth-m8; tracks prompt-engine-m8
+    └── astro-reparto-m8            dependency astro-ui-m8 + peer astro-auth-m8; tracks reparto-docente-m8
+        └── fa-ui-m8/app            floors all five (the three business plugins as optional dependencies)
 ```
+
+The plugins release in that order, top-down (Phase 6), measured 2026-12-07
+from each `package.json`.
 
 **Not in this cascade** (no `auth-sdk-m8` or `fastapi-m8` pin, measured
 2026-09-26): `media-worker-m8`, `media-sdk-m8`, `imgtools_m8`,
@@ -286,11 +297,32 @@ backend:
 - The explanatory comment above the constants and any README sentence naming
   the tested version move with them.
 
-Order: `astro-auth-m8` first — the three siblings peer it — then the others in
-parallel, each raising its auth peer floor only if `astro-auth-m8` released.
-Each is a plugin release under rule 2. Then `fa-ui-m8/app` moves its floors
-(it is never published, so it has no version row). The Wave 9 cascade in
-[version sources](version-sources.md) is the precedent.
+Order (corrected 2026-12-07 by the human: it named `astro-auth-m8` first and
+left out `astro-ui-m8` and the siblings' UI floor). The plugins depend on one
+another, so they release in layers. A layer starts only after the one above it
+is read back from npm (rule 1):
+
+1. **`astro-ui-m8`**, the shared UI library. It has no backend, so it releases
+   only for a change of its own. When it does, it goes first.
+2. **`astro-auth-m8`**, which depends on `astro-ui-m8` and tracks `fa-auth-m8`.
+   - It releases in every cascade that publishes `fa-auth-m8`, because its
+     tested version moves. If nothing else changes, that is a metadata-only
+     patch.
+   - It also releases whenever `astro-ui-m8` released, and raises that floor.
+3. **`astro-media-m8`, `astro-prompt-m8`, `astro-reparto-m8`**, in parallel.
+   Each depends on `astro-ui-m8` and peers `astro-auth-m8`.
+   - Each raises both floors (dependency, peer and dev) to the releases of
+     layers 1 and 2.
+   - Each moves its own tested version.
+   - All of this is one release per plugin (rule 2).
+4. **`fa-ui-m8/app`** floors every plugin it lists:
+   - `astro-ui-m8` and `astro-auth-m8` as dependencies;
+   - the three business plugins as optional dependencies.
+   It moves them to the published releases together with its Phase 5 stack
+   repin, so its stacks never pair a new service with an old plugin. It is
+   never published, so it has no version row.
+
+The Wave 9 cascade in [version sources](version-sources.md) is the precedent.
 
 **Gate:** each plugin's npm `latest` equals the release and the tarball's
 `compatibility` export carries the new tested version.
@@ -305,10 +337,14 @@ Workspace-owned, so a `fa-workspace` change (still under authorization):
 | `scripts/conformance/local_package_matrix.py` `EXPECTED_SDK_VERSION` / `EXPECTED_FASTAPI_VERSION` / `EXPECTED_ISSUER_VERSION` | the platform matrix the conformance harness proves |
 | `.github/workflows/cross-repo-conformance.yml` `SDK_REF` / `FASTAPI_REF` / `ISSUER_REF` | the tags that harness checks out — they move with the constants above, never apart |
 
-The conformance pair was last moved on 2026-07-31 (`3.1.0` / `4.2.1` /
-`2.0.0`) and was not part of any later cascade; the checker reports it until
-it catches up. Moving it re-runs the harness against the new tags, which can
-fail on a real parity break — that failure is a cascade finding, not noise.
+The conformance pair moved on 2026-12-07 from `3.1.0` / `4.2.1` / `2.0.0`
+(2026-07-31, skipped by every cascade in between) to the published `3.3.0` /
+`4.7.0` / `2.3.0`, and the reparto refs from branches to the tags that contain
+them (`v2.2.4` / `v2.3.4`). Every later cascade moves it in Phase 7. Moving it
+re-runs the harness against the new tags, which can fail on a real parity
+break — that failure is a cascade finding, not noise. The `fa-auth-m8` `2.4.0`
+cascade (2026-12-07) moved the issuer to `2.4.0` and the reparto refs to
+`v2.2.5` / `v2.3.5`; the SDK and fastapi pins stayed.
 
 ## Checker
 

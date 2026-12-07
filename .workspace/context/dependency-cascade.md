@@ -342,7 +342,9 @@ The conformance pair moved on 2026-12-07 from `3.1.0` / `4.2.1` / `2.0.0`
 `4.7.0` / `2.3.0`, and the reparto refs from branches to the tags that contain
 them (`v2.2.4` / `v2.3.4`). Every later cascade moves it in Phase 7. Moving it
 re-runs the harness against the new tags, which can fail on a real parity
-break — that failure is a cascade finding, not noise.
+break — that failure is a cascade finding, not noise. The `fa-auth-m8` `2.4.0`
+cascade (2026-12-07) moved the issuer to `2.4.0` and the reparto refs to
+`v2.2.5` / `v2.3.5`; the SDK and fastapi pins stayed.
 
 ## Checker
 

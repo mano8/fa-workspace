@@ -38,8 +38,8 @@ env:
   # the three-stage line's branches until it was released; both branch tips are
   # now inside published tags (service v2.2.2+, plugin v2.3.2+), so both pin
   # their newest release, like ISSUER_REF. They move when either side releases.
-  REPARTO_SERVICE_REF: v2.2.4
-  REPARTO_PLUGIN_REF: v2.3.4
+  REPARTO_SERVICE_REF: v2.2.5
+  REPARTO_PLUGIN_REF: v2.3.5
   RUFF_VERSION: 0.16.0
 
 jobs:

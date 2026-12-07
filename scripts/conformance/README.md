@@ -108,7 +108,7 @@ release cascade moves them in its Phase 7.
 
 The reparto seam adds two more checkouts, `REPARTO_SERVICE_REF` and
 `REPARTO_PLUGIN_REF`. They tracked the three-stage line's branches until it was
-released; both now pin published tags (`v2.2.4` and `v2.3.4`), moved when
+released; both now pin published tags (`v2.2.5` and `v2.3.5`), moved when
 either side releases. Both repositories live in the `DocentesTools` organisation,
 so those two steps read a `REPARTO_READ_TOKEN` secret; the job's own
 `GITHUB_TOKEN` has no access there. Without the secret the checkouts fail and

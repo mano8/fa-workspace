@@ -69,8 +69,8 @@ auth-sdk-m8                         platform SDK
 └── fa-auth-m8                      issuer; direct auth-sdk-m8 floor + lock
 
 ai-sdk-m8                           platform SDK (no auth-sdk-m8 or fastapi-m8 pin)
-├── ai-gateway-m8                   ai-sdk-m8[jobcontext] floor + lock (main, 0.3.0, 2026-12-05)
-└── doctools-m8                     sandbox/provenance extras name ai-sdk-m8[jobcontext], no version floor
+├── ai-gateway-m8                   ai-sdk-m8[jobcontext] floor 0.3.0 + lock 0.3.1 (main, ac6c92e, 2026-12-06)
+└── doctools-m8                     sandbox/provenance extras floor ai-sdk-m8[jobcontext] (main, 0.3.0, 2026-12-05; released in 0.2.0)
 
 service images ──► compose stacks (five repositories + operator-local rpi_server)
 service versions ─► astro plugin compatibility.ts ─► plugin patch releases
@@ -108,6 +108,8 @@ not yet merged to `main`; `main` still carries the scaffold pins
   `fastapi-m8==4.6.0` and `auth-sdk-m8==3.2.1` are unchanged. The
   `ai-sdk-m8` entry moved alone, with a narrow `--upgrade-package`, in PR #29
   (AI-gateway plan `T14a`).
+- 2026-12-06: the lock moves `ai-sdk-m8` 0.3.0 → 0.3.1 alone (release-SBOM
+  fix only, floor unchanged) in PR #33 with `T34b`, merged as `ac6c92e`.
 - It is in Phase 3 and the checker. Its image enters Phase 5 with its first
   compose stack, and none exists yet.
 
@@ -119,16 +121,17 @@ into it. An `ai-sdk-m8` release cascades into two consumers:
 
 - `ai-gateway-m8`: a floor and a lock move, as above;
 - `doctools-m8`: its `sandbox` and `provenance` extras name
-  `ai-sdk-m8[jobcontext]` with no version floor. The doctools plan sets that
-  floor when it pins the published SDK.
+  `ai-sdk-m8[jobcontext]>=0.3.0,<0.4.0`. It has no lock file, so a release
+  moves the floor only.
 
 The first such cascade was `ai-sdk-m8` `0.3.0` (2026-12-05), which added the
 C-01 OCR digest helpers. `ai-gateway-m8` moved its floor and lock as above.
-`doctools-m8` was unaffected, re-measured from `origin/main` the same day:
-its extras still carry no floor. The media plan's `T59`/`T61` take
+`doctools-m8` was unaffected on `origin/main` the same day. Its extras
+carried no floor until the doctools plan's `T42a` (commit `644b00e`, PR #11,
+merged 2026-12-05, released in `doctools-m8` `0.2.0`) floored both at `>=0.3.0,<0.4.0`. The media plan's `T59`/`T61` take
 `ai-sdk-m8>=0.3.0` when they add that edge.
 
-**`doctools-m8`** (`0.1.0`, dependency `pydantic` only) has no consumer pin
+**`doctools-m8`** (`0.2.0`, dependency `pydantic` only) has no consumer pin
 yet. `media-service-m8` does not depend on it on `origin/main`, measured
 2026-10-20; that edge arrives with the media plan.
 
@@ -187,6 +190,7 @@ Child-owned release under that repository's own procedure.
 | Touchpoint | What moves |
 | --- | --- |
 | `pyproject.toml` `dependencies` | the `auth-sdk-m8[...]` floor |
+| `constraints.txt` and `constraints-all.txt` | the `auth-sdk-m8[...]==<v>` pin, in both files (added 2026-12-06, `auth-sdk-m8` 3.3.0 cascade) |
 | `pyproject.toml` `[project] version` **and** `fastapi_m8/_version.py` | the version (two sources; `tests/test_version_source_parity.py` holds them equal) |
 | `fastapi_m8/_compat.py` `COMPAT_MATRIX` | a row for every new `fastapi-m8` **minor**, with the new `auth-sdk-m8` range. Since `4.4.0` a missing row **fails closed at startup** |
 | `README.md` `## Compatibility` table | the same row, for every minor that `COMPAT_MATRIX` has |
@@ -216,6 +220,7 @@ Child-owned release under that repository's own procedure.
 | --- | --- |
 | `<pkg>/requirements_base.txt` | the `fastapi-m8` floor |
 | `<pkg>/requirements_prod.lock` | narrow upgrade of `fastapi-m8` and `auth-sdk-m8` |
+| `constraints.txt` and `constraints-all.txt` (`media-service-m8`, `prompt-engine-m8`, `reparto-docente-m8`; `ai-gateway-m8` has none) | the `fastapi-m8[...]==<v>` and `auth-sdk-m8[...]==<v>` pins, in both files (added 2026-12-06, `auth-sdk-m8` 3.3.0 cascade) |
 | `<pkg>/__init__.py` `__version__` | the version (re-surfaced as `SERVICE_VERSION` in `<pkg>/core/config.py`) |
 | `README.md` | any stated `fastapi-m8 >=` / `auth-sdk-m8 >=` floor the change makes false |
 | `CHANGELOG.md` | the entry |
@@ -261,6 +266,7 @@ Pin each stack to the tags published in Phase 3. Image tags measured
 | `media-service-m8/docker_compose/hardened_media_m8` | `fa-auth-m8`, `media-service-m8`, `media-worker-m8` |
 | `prompt-engine-m8/docker_compose/dev_prompt_engine_m8` | `fa-auth-m8` |
 | `reparto-docente-m8/docker_compose/dev_reparto_m8` | `fa-auth-m8` |
+| `ai-gateway-m8/docker_compose/{encrypted_db_m8,postgres_m8,vault_kv_m8,vault_transit_m8}` | `fa-auth-m8` (added 2026-12-06, `auth-sdk-m8` 3.3.0 cascade; the gateway image is built from source) |
 | `rpi_server/docente_reparto` (**operator-local, gitignored**) | `fa-auth-m8`, `reparto-docente-m8` |
 
 The other stacks build their service from source and pin no tag. Tags are

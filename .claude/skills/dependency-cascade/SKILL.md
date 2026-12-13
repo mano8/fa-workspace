@@ -74,10 +74,29 @@ descriptions: a fenced `markdown` block with no tool/model reference.
    *ride* or *new version* and the bump level using the doc's rules.
 5. Write the plan as a ledger at
    `.workspace/plans/stack/todo/<YYYY-MM-DD>-<package>-<version>-cascade.md`
-   (gitignored): one row per repository with phase, decision, branch,
-   authorization received, PR, published evidence, status. Show it to the
-   user and wait for approval. The ledger is how a cascade that waits days on
-   CI and registries resumes in a later session; update it after every gate.
+   (gitignored), in the format every plan there uses: a `## Todolist` with
+   one checkbox step per repository, in phase order. Each step has a
+   condensed title, its phase and decision (*ride* or *new version*, bump
+   level), branch, authorization received, PR, the published evidence to
+   read back, and the model and effort to use:
+
+   ```markdown
+   * [ ] **`<repo>-release-<x-y-z>`** — `<repo>`, Phase <n>: new version <x.y.z> (<bump>).
+     * _Branch:_ `<branch>` · _Authorization:_ <what the user granted> · _PR / issue:_ #<n>
+     * _Output & acceptance:_ <tag, registry digest, in-image `__version__`>. _Status in the ledger:_ <status>.
+     * _Model:_ Claude Sonnet 5.5 · _Effort:_ Low — **human-authorized publish**
+   ```
+
+   - States: `[ ]` open, `[~]` partly done, `[x]` done or superseded, `[!]`
+     blocked.
+   - A step no commit delivers (an operator-local repin such as
+     `rpi_server/`) says `_Model:_ none — human operator action`.
+   - The last step is the close-out (*Close* below).
+
+   Show the ledger to the user and wait for approval. The ledger is how a
+   cascade that waits days on CI and registries resumes in a later session.
+   After every gate, update the step from evidence: tick its box and fill its
+   PR and published evidence.
 
 ### 1–7. Phases
 
@@ -141,3 +160,5 @@ operator-local files that need the key instead.
    version statements the checker cannot see (the doc names them).
 3. List operator-local follow-ups (e.g. `rpi_server/` repins, real env keys)
    that no commit delivers.
+4. Tick the ledger's close-out step with the checker's clean run. The human
+   moves the ledger to `.workspace/plans/stack/done/`.

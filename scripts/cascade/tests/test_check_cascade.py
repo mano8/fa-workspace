@@ -32,6 +32,9 @@ FILES: dict[str, str] = {
         'dependencies = ["auth-sdk-m8[config,security]>=3.2.0,<4.0.0"]\n'
     ),
     "fastapi-m8/fastapi_m8/_version.py": '__version__ = "4.5.1"\n',
+    "fastapi-m8/constraints.txt": (
+        "auth-sdk-m8[config]==3.2.0\nfastapi-m8[db] @ file:///workspace/fastapi-m8\n"
+    ),
     "fastapi-m8/fastapi_m8/_compat.py": 'COMPAT_MATRIX = {\n    "4.5": {"auth-sdk-m8": ">=3.2.0,<4.0.0"},\n}\n',
     "fastapi-m8/README.md": "## Compatibility\n\n| `4.5.1` | `>=3.2.0, <4.0.0` | 3.12 |\n",
     "fa-auth-m8/auth_user_service/__init__.py": '__version__ = "2.2.3"\n',
@@ -46,7 +49,11 @@ FILES: dict[str, str] = {
     "media-service-m8/media_service/requirements_prod.lock": (
         "auth-sdk-m8[config]==3.2.0 \\\n    --hash=sha256:00\nfastapi-m8[db]==4.5.1 \\\n    --hash=sha256:00\n"
     ),
+    "media-service-m8/constraints-all.txt": "auth-sdk-m8[config]==3.2.0\nfastapi-m8[db]==4.5.1\n",
     "media-service-m8/README.md": "Set `TOKEN_MODE` to choose.\n",
+    "ai-gateway-m8/docker_compose/postgres_m8/docker-compose.yml": (
+        "    image: tepochtli/fa-auth-m8:2.2.3\n"
+    ),
     "astro-auth-m8/package.json": '{"version": "2.7.1"}\n',
     "astro-auth-m8/src/runtime/compatibility.ts": (
         'export const FA_AUTH_M8_TESTED_SERVICE_VERSION = "2.2.3";\n'
@@ -94,6 +101,18 @@ class ConsistencyTests(CascadeWorkspace):
             "media-service-m8/media_service/requirements_prod.lock: auth-sdk-m8 lock pin 3.2.0, target 3.3.0",
             found,
         )
+        self.assertIn("fastapi-m8/constraints.txt: auth-sdk-m8 lock pin 3.2.0, target 3.3.0", found)
+        self.assertIn(
+            "media-service-m8/constraints-all.txt: auth-sdk-m8 lock pin 3.2.0, target 3.3.0", found
+        )
+        self.assertNotIn("fastapi-m8/constraints-all.txt", " ".join(found))
+
+    def test_consumer_constraints_follow_the_framework(self) -> None:
+        found = self.messages(cascade.consistency(self.root, {"fastapi-m8": "4.5.2"}))
+        self.assertIn(
+            "media-service-m8/constraints-all.txt: fastapi-m8 lock pin 4.5.1, target 4.5.2", found
+        )
+        self.assertNotIn("fastapi-m8/constraints.txt: no fastapi-m8", " ".join(found))
 
     def test_new_fastapi_minor_needs_compat_rows(self) -> None:
         found = self.messages(cascade.consistency(self.root, {"fastapi-m8": "4.6.0"}))
@@ -114,9 +133,10 @@ class ConsistencyTests(CascadeWorkspace):
     def test_image_tags_flag_operator_local_stacks(self) -> None:
         findings = cascade.consistency(self.root, {"fa-auth-m8": "2.2.4"})
         tags = [finding for finding in findings if finding.phase == "5"]
-        self.assertEqual(len(tags), 2)
+        self.assertEqual(len(tags), 3)
         local = {finding.path.split(":")[0]: finding.operator_local for finding in tags}
         self.assertTrue(local["rpi_server/docente_reparto/docker-compose.yml"])
+        self.assertFalse(local["ai-gateway-m8/docker_compose/postgres_m8/docker-compose.yml"])
         self.assertFalse(local["fa-auth-m8/examples/docker_compose/hardened_m8/docker-compose.yml"])
 
     def test_plugin_range_must_admit_the_service(self) -> None:

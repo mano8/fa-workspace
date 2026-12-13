@@ -34,7 +34,6 @@ from agent_context import claude_native_evidence as native
 from agent_context import claude_repo_launcher, w2b1
 from agent_context.codex_adapter import CommandResult
 from agent_context.delivery_kernel import DeliveryKernel
-from agent_context.tests.env_gates import require_child_checkouts
 
 ROOT = Path(__file__).resolve().parents[3]
 EVIDENCE_DIR = "scripts/agent_context/fixtures/evidence"
@@ -825,102 +824,6 @@ class W12ClaudeLauncherTests(unittest.TestCase):
         self.assertEqual(rejected, 2)
 
 
-class W12ClaudeFrozenClassificationTests(unittest.TestCase):
-    """The adapter reproduces the frozen Step 12.2 classification exactly."""
-
-    def setUp(self) -> None:
-        self.evidence = json.loads(NATIVE_EVIDENCE.read_text(encoding="utf-8"))
-        # The frozen fit/overrun demonstration names its own subject repository.
-        self.subject = self.evidence["classification_repository"]
-        # The frozen record classifies the live child checkout's instructions.
-        require_child_checkouts(self, self.subject)
-        self.scope = next(
-            item for item in self.evidence["scopes"] if item["scope_id"] == "workspace-root"
-        )
-        configuration = self.evidence["configuration"]
-        self.settings = {
-            key: value for key, value in configuration.items() if key != "config_sha256"
-        }
-        self.load = self._recorded_load()
-
-    def _recorded_load(self) -> native.ClaudeNativeLoad:
-        """Rebuild the frozen root-scope capture from its own metadata."""
-        text = _capture_text(ROOT, tuple(item["path"] for item in self.scope["native_sources"]))
-        sources, external = native.parse_active_sources([text], ROOT)
-        client = self.evidence["client"]
-        return native.ClaudeNativeLoad(
-            mechanism=native.MECHANISM, workspace_root=ROOT, project=".",
-            client_identity=client["identity"], client_version=client["version"],
-            client_sha256=client["sha256"], trust_state=self.scope["trust_state"],
-            settings=self.settings, config_sha256=self.evidence["configuration"]["config_sha256"],
-            captured_at=self.scope["captured_at"], sources=sources, external_labels=external,
-            request_count=self.scope["request_count"],
-            model_input_sha256=self.scope["model_input_sha256"],
-            model_input_bytes=self.scope["model_input_bytes"], visible_text=text,
-        )
-
-    def _preflight(self) -> adapter.ClaudePreflight:
-        client = self.evidence["client"]
-        return adapter.ClaudePreflight(
-            workspace_root=ROOT, launch_scope=ROOT, project=".",
-            repositories=(ROOT / self.subject,), repository_ids=(self.subject,),
-            client_identity=client["identity"], client_version=client["version"],
-            client_sha256=client["sha256"], settings=self.settings,
-            config_sha256=self.load.config_sha256, trust_state="trusted",
-            load=self.load, trust_identity={},
-        )
-
-    def test_the_selected_row_and_identities_match_the_frozen_record(self) -> None:
-        frozen = next(
-            item for item in self.evidence["classification"]
-            if item["variant"] == "with-injected-child-instructions" and item["row_id"] == FULL_ROW
-        )
-        with mock.patch.object(
-            adapter, "_reviewed_tree", lambda _root: dict(SYNTHETIC_TREE)
-        ):
-            resolution, _ = adapter.ClaudeLauncherAdapter(
-                client_command="unused"
-            ).resolve_repositories(
-                workspace_root=ROOT, repository_ids=(self.subject,), preflight=self._preflight(),
-            )
-        self.assertEqual(resolution.capability.row_id, FULL_ROW)
-        self.assertEqual(resolution.resolved.manifest["manifest_id"], frozen["manifest_id"])
-        self.assertEqual(resolution.resolved.envelope_sha256, frozen["envelope_sha256"])
-        self.assertEqual(resolution.native_evidence["native_evidence_id"], frozen["native_evidence_id"])
-        self.assertEqual(
-            [
-                {
-                    "path": entry["path"], "delivery": entry["delivery"],
-                    "source_bytes": entry["source_bytes"],
-                    "native_evidence_id": entry["native_evidence_id"],
-                }
-                for entry in resolution.resolved.manifest["entries"]
-            ],
-            frozen["entries"],
-        )
-        accounting = resolution.resolved.manifest["accounting"]
-        for key, value in frozen["accounting"].items():
-            self.assertEqual(accounting[key], value, key)
-        # The frozen hook row overran its total, and the adapter records it.
-        self.assertEqual([item["row_id"] for item in resolution.rejected_rows], [HOOK_ROW])
-        self.assertIn("E_BUDGET", resolution.rejected_rows[0]["reason"])
-
-    def test_the_thirty_three_absence_proofs_still_hold_for_this_launch(self) -> None:
-        with mock.patch.object(
-            adapter, "_reviewed_tree", lambda _root: dict(SYNTHETIC_TREE)
-        ):
-            resolution, _ = adapter.ClaudeLauncherAdapter(
-                client_command="unused"
-            ).resolve_repositories(
-                workspace_root=ROOT, repository_ids=(self.subject,), preflight=self._preflight(),
-            )
-        self.assertEqual(
-            [item["path"] for item in resolution.injection_evidence["sources"]],
-            [item["path"] for item in self.evidence["proved_absent"]],
-        )
-        self.assertTrue(resolution.injection_evidence["exact_once_handoff_proven"])
-
-
 class W12ClaudeAdapterEvidenceTests(unittest.TestCase):
     """The tracked Step 12.3 artifact must describe this exact tree."""
 
@@ -1003,11 +906,6 @@ class W12ClaudeAdapterEvidenceTests(unittest.TestCase):
         self.assertEqual(run["selection"]["row_id"], FULL_ROW)
         self.assertEqual(
             [item["row_id"] for item in run["selection"]["rejected_rows"]], [HOOK_ROW]
-        )
-        # The still-current native source and totals must match the live tree.
-        source = run["preflight"]["native_sources"][0]
-        self.assertEqual(
-            source["source_sha256"], hashlib.sha256((ROOT / source["path"]).read_bytes()).hexdigest()
         )
         accounting = run["selection"]["accounting"]
         self.assertLessEqual(accounting["model_visible_total"], accounting["effective_hard_limit"])

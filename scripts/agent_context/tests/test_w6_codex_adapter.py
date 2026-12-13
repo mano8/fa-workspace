@@ -135,6 +135,9 @@ class W6CodexAdapterTests(unittest.TestCase):
         return patch.multiple(
             "agent_context.codex_adapter",
             CONTAINER_MARKER=self.container,
+            # A frozen clock: native evidence carries a captured_at to the
+            # second, so two resolutions across a second boundary would differ.
+            _timestamp=lambda: "2026-07-20T00:00:00Z",
             CAPABILITY_EVIDENCE_PATH="evidence.md",
             CAPABILITY_EVIDENCE_SHA256=hashlib.sha256(self.evidence.read_bytes()).hexdigest(),
             EXPECTED_CODEX_VERSION="codex-cli fixture",

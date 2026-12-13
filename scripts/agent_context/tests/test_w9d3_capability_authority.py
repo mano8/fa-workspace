@@ -38,6 +38,7 @@ class W9d3CapabilityAuthorityTests(unittest.TestCase):
         return patch.multiple(
             "agent_context.codex_adapter",
             CONTAINER_MARKER=self.fixture.container,
+            _timestamp=lambda: "2026-07-20T00:00:00Z",
             CAPABILITY_EVIDENCE_SHA256=self.canonical_sha256,
             EXPECTED_CODEX_VERSION="codex-cli fixture",
             EXPECTED_CODEX_SHA256=hashlib.sha256(self.binary.read_bytes()).hexdigest(),

@@ -2,13 +2,18 @@
   "bootstrap": {
     "claude": {
       "package": "@anthropic-ai/claude-code",
-      "version": "2.1.302",
-      "binary_sha256": "60d7eb7f12fbb28a52533fe8be5884097403562aa02dc73991a021c7067e29a5"
+      "version": "2.1.303",
+      "binary_sha256": "375988f457756524234695cf2d8f64ace99c5f68682e47ea24862a843c191450"
     },
     "codex": {
       "package": "@openai/codex",
-      "version": "0.144.6",
-      "binary_sha256": "134063e133f0b4244fa3b251acf973d4fe4b4aeeacbdc135211bf480f59f1477"
+      "version": "0.163.0",
+      "binary_sha256": "61b0194f3bb6534439c8d26a3ed57d0805f84b884588b761795323eeb92fcf70"
+    },
+    "opencode": {
+      "package": "opencode-ai",
+      "version": "1.19.3",
+      "binary_sha256": "179ca421d61eefeadfa0c50e084a6e79c1623734732f0f4593f81ccfd3ab7ee9"
     },
     "headroom": {
       "package": "headroom-ai[mcp,proxy,code]",
@@ -31,12 +36,17 @@
     },
     "apt_curl": {
       "package": "curl",
-      "version": "8.18.0-1ubuntu2.3",
+      "version": "8.18.0-1ubuntu2.8",
       "type": "library"
     },
     "apt_docker_compose_plugin": {
       "package": "docker-compose-plugin",
-      "version": "5.3.1-1~ubuntu.26.04~resolute",
+      "version": "5.6.0-1~ubuntu.26.04~resolute",
+      "type": "application"
+    },
+    "apt_gh": {
+      "package": "gh",
+      "version": "2.102.0",
       "type": "application"
     },
     "apt_git": {
@@ -51,8 +61,8 @@
     },
     "node_runtime": {
       "package": "node",
-      "version": "24.16.0",
-      "binary_sha256": "b2959781cc5a74c357ffa02367efa8a0330cbb1c9cb347732fdfaaaca381cbcd"
+      "version": "24.22.0",
+      "binary_sha256": "67ca5783febb8bf85736c79fcdd92c8d6d465a0eb2a082672bcdfa76a506751c"
     },
     "python_runtime": {
       "package": "python",
@@ -83,15 +93,20 @@
   },
   "feature_options": {
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
-      "version": "29.6.1",
+      "version": "29.9.1",
       "moby": false,
       "dockerDashComposeVersion": "none",
       "installDockerBuildx": false
     },
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "2.102.0",
+      "installDirectlyFromGitHubRelease": false,
+      "extensions": ""
+    },
     "ghcr.io/devcontainers/features/node:2": {
-      "version": "24.16.0",
+      "version": "24.22.0",
       "pnpmVersion": "none",
-      "nvmVersion": "0.40.4"
+      "nvmVersion": "0.40.8"
     }
   }
 }

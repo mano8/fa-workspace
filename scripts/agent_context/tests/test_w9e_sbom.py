@@ -28,14 +28,17 @@ class W9eSbomTests(unittest.TestCase):
             path.as_posix() for path in SOURCE_PATHS
         } for property in sbom["metadata"]["properties"] if property["name"].startswith("m8:source-sha256:")))
         for expected in (
-            "application:@openai/codex@0.144.6",
-            "application:@anthropic-ai/claude-code@2.1.302",
-            "application:node@24.16.0",
+            "application:@openai/codex@0.163.0",
+            "application:opencode-ai@1.19.3",
+            "application:@anthropic-ai/claude-code@2.1.303",
+            "application:node@24.22.0",
             "application:python@3.12.13",
             "application:headroom-ai[mcp,proxy,code]@0.32.1",
-            "application:docker-compose-plugin@5.3.1-1~ubuntu.26.04~resolute",
+            "application:docker-compose-plugin@5.6.0-1~ubuntu.26.04~resolute",
+            "application:gh@2.102.0",
             "container:ghcr.io/chopratejas/headroom@code-nonroot",
-            "container:ghcr.io/devcontainers/features/node:2@2.0.0",
+            "container:ghcr.io/devcontainers/features/node:2@2.1.1",
+            "container:ghcr.io/devcontainers/features/github-cli:1@1.1.3",
             "container:docker.io/library/python@3.12.13-slim-bookworm",
             "application:actions/checkout@v6.0.1",
             "application:actions/setup-python@v6.2.0",

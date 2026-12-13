@@ -9,15 +9,20 @@
 
   "features": {
     "ghcr.io/devcontainers/features/node:2": {
-      "version": "24.16.0",
+      "version": "24.22.0",
       "pnpmVersion": "none",
-      "nvmVersion": "0.40.4"
+      "nvmVersion": "0.40.8"
     },
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
-      "version": "29.6.1",
+      "version": "29.9.1",
       "moby": false,
       "dockerDashComposeVersion": "none",
       "installDockerBuildx": false
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "2.102.0",
+      "installDirectlyFromGitHubRelease": false,
+      "extensions": ""
     }
   },
 
@@ -30,18 +35,21 @@
     "vscode": {
       "extensions": [
         "anthropic.claude-code",
-        "openai.chatgpt@26.707.91948",
+        "openai.chatgpt@26.1007.21434",
         "ms-azuretools.vscode-docker",
         "eamodio.gitlens",
         "ms-python.python",
         "ms-python.vscode-pylance",
         "ms-python.pylint",
+        "ms-python.autopep8",
         "ms-python.debugpy",
         "charliermarsh.ruff",
         "davidanson.vscode-markdownlint",
+        "dbaeumer.vscode-eslint",
         "ms-vscode.makefile-tools",
         "ms-vscode.vscode-typescript-next",
-        "astro-build.astro-vscode"
+        "astro-build.astro-vscode",
+        "ms-ceintl.vscode-language-pack-fr"
       ],
       "settings": {
         "extensions.supportNodeGlobalNavigator": true,

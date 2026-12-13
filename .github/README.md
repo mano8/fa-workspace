@@ -29,8 +29,11 @@ and feature-option identities are maintained separately in
 comes from the digest-pinned official runtime image in
 `.devcontainer/Dockerfile`; refreshing it requires updating the image digest,
 the verified executable digest, the lock, the supply-chain fixtures, and the
-SBOM together. Claude Code and Codex are installed at exact npm versions and
-their executable hashes are verified during post-create. Optional floating
+SBOM together. Claude Code, Codex and OpenCode are installed at exact npm
+versions and their executable hashes are verified during post-create. The
+GitHub CLI feature installs an exact `gh` version from GitHub's GPG-signed apt
+repository (its unverified direct release download is disabled), and
+post-create verifies the installed version. Optional floating
 Node pnpm, standalone Docker Compose, and buildx installers are disabled. The
 Docker feature's unavoidable apt-provided Compose plugin is exact-version
 installed and verified during post-create. Any reviewed bootstrap refresh must
@@ -47,7 +50,7 @@ by `.devcontainer/bootstrap-lock.json`. Verification builds use
 
 `../sbom/root-tooling.cdx.json` is the deterministic CycloneDX 1.6 inventory
 for the root-owned tooling boundary. It covers the pinned devcontainer base,
-features, prebuilt Python runtime image, Node, Codex, Claude Code, Headroom, lock-file Python
+features, prebuilt Python runtime image, Node, Codex, Claude Code, OpenCode, GitHub CLI, Headroom, lock-file Python
 dependencies, root CI Actions, and the bootstrap/configuration source hashes.
 Regenerate it only when a reviewed input changes:
 

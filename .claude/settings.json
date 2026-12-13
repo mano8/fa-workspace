@@ -22,7 +22,9 @@
       "Bash(curl *)",
       "Bash(wget *)",
       "WebFetch",
-      "Bash(docker compose *)"
+      "Bash(docker compose *)",
+      "Bash(m8-gh pr merge *)",
+      "Bash(gh pr merge *)"
     ],
     "defaultMode": "default"
   },

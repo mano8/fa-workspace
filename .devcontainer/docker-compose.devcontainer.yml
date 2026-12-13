@@ -69,9 +69,13 @@ services:
       - /tmp
 
 volumes:
+  # Pinned names: independent of the Compose project name.
   m8_claude_config:
+    name: fa-workspace_devcontainer_m8_claude_config
   m8_codex_config:
+    name: fa-workspace_devcontainer_m8_codex_config
   m8_headroom_cache:
+    name: fa-workspace_devcontainer_m8_headroom_cache
 
 networks:
   default:

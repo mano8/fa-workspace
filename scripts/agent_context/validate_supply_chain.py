@@ -133,11 +133,15 @@ def validate_supply_chain(workspace: Path) -> None:
             _fail(f"{runtime} devcontainer lock option differs from bootstrap identity")
     reviewed_options = {
         "ghcr.io/devcontainers/features/node:2": {
-            "pnpmVersion": "none", "nvmVersion": "0.40.4",
+            "pnpmVersion": "none", "nvmVersion": "0.40.8",
         },
         "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
-            "version": "29.6.1", "moby": False,
+            "version": "29.9.1", "moby": False,
             "dockerDashComposeVersion": "none", "installDockerBuildx": False,
+        },
+        "ghcr.io/devcontainers/features/github-cli:1": {
+            "version": "2.102.0", "installDirectlyFromGitHubRelease": False,
+            "extensions": "",
         },
     }
     if set(locked_features) != {"features"}:
@@ -162,10 +166,11 @@ def validate_supply_chain(workspace: Path) -> None:
         if any(locked_options.get(name) != value for name, value in expected.items()):
             _fail(f"{feature} lock options differ from the reviewed deterministic set")
     enforced = (
-        bootstrap["claude"], bootstrap["codex"], bootstrap["headroom"], bootstrap["node_runtime"],
-        bootstrap["python_runtime"], bootstrap["root_tooling"],
+        bootstrap["claude"], bootstrap["codex"], bootstrap["opencode"], bootstrap["headroom"],
+        bootstrap["node_runtime"], bootstrap["python_runtime"], bootstrap["root_tooling"],
         bootstrap["apt_ca_certificates"], bootstrap["apt_curl"],
-        bootstrap["apt_docker_compose_plugin"], bootstrap["apt_git"], bootstrap["apt_jq"],
+        bootstrap["apt_docker_compose_plugin"], bootstrap["apt_gh"], bootstrap["apt_git"],
+        bootstrap["apt_jq"],
     )
     for item in enforced:
         digest = item.get("binary_sha256") or item.get("record_sha256")

@@ -26,6 +26,10 @@ ASK_RULES = (
     "Bash(wget *)",
     "WebFetch",
     "Bash(docker compose *)",
+    # Every pull-request merge waits for the human, the Dependabot ones
+    # included: agents merge through the broker, never plain gh.
+    "Bash(m8-gh pr merge *)",
+    "Bash(gh pr merge *)",
 )
 DENY_RULES = (
     "Read(./.env.local)",

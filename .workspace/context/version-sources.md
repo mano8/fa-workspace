@@ -26,8 +26,13 @@ source re-reads rather than a fleet re-measurement: `astro-prompt-m8` `1.2.0`
 `origin/main` again, after the Wave 10 cascade (see *Wave 10 — the dependency
 compatibility cascade* below). On 2026-10-20 `auth-sdk-m8`, `fastapi-m8` and
 the three repositories registered on 2026-10-17 were re-read from
-`origin/main` (see *The `fastapi-m8` 4.6.0 release and the three new
-repositories* below).
+`origin/main` (see the 2026-10-20 section on that `fastapi-m8` release and
+the three new repositories, below). On 2026-12-06 `auth-sdk-m8`, `fastapi-m8`
+and `security-tests-m8` were re-read from `origin/main` after the AI-gateway
+plan's `T34a` releases. Later that day every row was re-read from
+`origin/main` and the registries after the `auth-sdk-m8` 3.3.0 cascade (see
+*The `auth-sdk-m8` 3.3.0 cascade, and the matrix re-read against the
+registries* below).
 
 `prompt-engine-m8` `2.0.0` → `2.1.0` was corrected in the same pass for a
 different reason: this table had been **contradicting the two tables below it**,
@@ -40,13 +45,13 @@ release state.
 
 | Mechanism | Repos (version at measurement) |
 | --- | --- |
-| npm `package.json` at repo root | `astro-auth-m8` 2.7.2 · `astro-media-m8` 2.3.2 · `astro-prompt-m8` 2.2.2 · `astro-reparto-m8` 2.3.2 · `astro-ui-m8` 1.5.3 — read from `origin/main` 2026-09-27 |
+| npm `package.json` at repo root | `astro-auth-m8` 2.7.5 · `astro-media-m8` 2.3.5 · `astro-prompt-m8` 2.2.5 · `astro-reparto-m8` 2.3.5 · `astro-ui-m8` 1.5.4 — read from `origin/main` 2026-12-07 |
 | npm `package.json` **not** at repo root | `fa-ui-m8` 0.1.0 — at `app/package.json` |
-| `pyproject.toml` `[project] version` literal | `auth-sdk-m8` 3.2.1 · `fastapi-m8` 4.6.0 — read from `origin/main` 2026-10-20 · `media-sdk-m8` 1.0.0 · `security-tests-m8` 0.7.0 |
+| `pyproject.toml` `[project] version` literal | `auth-sdk-m8` 3.3.0 · `fastapi-m8` 4.7.0 · `security-tests-m8` 0.8.0 — read from `origin/main` 2026-12-07 · `media-sdk-m8` 1.0.0 |
 | `pyproject.toml` `dynamic` → `__init__.__version__` | `imgtools_m8` 2.1.3 — read from `origin/main` 2026-09-26 |
-| `pyproject.toml` `[project] version` literal — registered 2026-10-17 | `ai-sdk-m8` 0.3.0 — read from `origin/main` 2026-12-05 · `doctools-m8` 0.1.0 — read from `origin/main` 2026-10-20 |
+| `pyproject.toml` `[project] version` literal — registered 2026-10-17 | `ai-sdk-m8` 0.3.1 — read from `origin/main` 2026-12-06 · `doctools-m8` 0.2.0 — read from `origin/main` 2026-12-05 |
 | package `__init__.__version__` only (no pyproject version) — registered 2026-10-17 | `ai-gateway-m8` (`ai_gateway`) 0.2.0 — read from `origin/main` 2026-12-07 (tag `v0.2.0`); re-surfaced as `SERVICE_VERSION` in `ai_gateway/core/config.py` |
-| package `__init__.__version__` only (no pyproject version) | `fa-auth-m8` (`auth_user_service`) 2.2.3 · `media-service-m8` (`media_service`) 3.0.2 · `media-worker-m8` (`worker`) 1.0.2 · `prompt-engine-m8` (`promt_engine_service`) 2.2.1 · `reparto-docente-m8` (`reparto_service`) 2.2.2 — read from `origin/main` 2026-09-22 (`media-worker-m8` re-read 2026-09-26); the three consumers re-surface it as `SERVICE_VERSION` in `<pkg>/core/config.py`. `fa-auth-m8` also carries the string in `examples/fastapi_full/__init__.py` and `examples/fastapi_minimal/__init__.py`, which move with it |
+| package `__init__.__version__` only (no pyproject version) | `fa-auth-m8` (`auth_user_service`) 2.4.0 · `media-service-m8` (`media_service`) 3.0.6 · `media-worker-m8` (`worker`) 1.0.3 · `prompt-engine-m8` (`promt_engine_service`) 2.2.4 · `reparto-docente-m8` (`reparto_service`) 2.2.5 — read from `origin/main` 2026-12-07; the three consumers re-surface it as `SERVICE_VERSION` in `<pkg>/core/config.py`. `fa-auth-m8` also carries the string in `examples/fastapi_full/__init__.py` and `examples/fastapi_minimal/__init__.py`, which move with it |
 
 ## Published release vs working-tree version
 
@@ -63,25 +68,25 @@ one-bump-per-unpublished-release rule.
 
 | Repo | Published | Working tree | Pending? |
 | --- | --- | --- | --- |
-| `auth-sdk-m8` | 3.2.1 | 3.2.1 | — published (2026-10-19, tag `v3.2.1` = `main` `3d10bfc`, PR #92; PyPI `latest` `3.2.1`). Patch: dependency and CI maintenance only |
-| `fastapi-m8` | 4.6.0 | 4.6.0 | — published (2026-10-20, tag `v4.6.0` = `main` `b1a0497`, PR #46; PyPI `latest` `4.6.0`). Absorbs the never-published `4.5.2`; see *The `fastapi-m8` 4.6.0 release and the three new repositories* below |
-| `fa-auth-m8` | 2.2.3 | 2.2.3 | — published (2026-09-26, tag `v2.2.3` = `main` `3df05f5`, the `B32` pin merge; `tepochtli/fa-auth-m8:2.2.3` pulled, in-container `__version__` `2.2.3`). Carries `B27`, `B29`, `B30` and `B32` |
+| `auth-sdk-m8` | 3.3.0 | 3.3.0 | — published (2026-12-06, tag `v3.3.0` = `main` `816fc69`, PR #107, issue #106; PyPI `latest` `3.3.0`, `License-Expression` `MIT`; SPDX SBOM asset on the GitHub release; the published wheel installs with `[all]` and carries the two-digest overlap API). Minor: one client id may hold two secret digests (the AI-gateway plan's `T34c`). `3.2.3` (2026-12-06, `21b6c03`, PR #104, `T34a`) precedes it |
+| `fastapi-m8` | 4.7.0 | 4.7.0 | — published (2026-12-06, tag `v4.7.0` = `main` `58951d9`, PR #57, issue #56; PyPI `4.7.0`, `License-Expression` `Apache-2.0`, `Requires-Dist` `auth-sdk-m8>=3.3.0,<4.0.0`; SPDX SBOM asset; the installed wheel resolves `auth-sdk-m8` 3.3.0 and carries the `COMPAT_MATRIX` `4.7` row). Minor: re-exports `MAX_DIGESTS_PER_CLIENT` (`T34c`). `4.6.2` (2026-12-06, `5c54391`, PR #55, `T34a`) precedes it |
+| `fa-auth-m8` | 2.4.0 | 2.4.0 | — published (2026-12-07, tag `v2.4.0` = `main` `b9b67a3`, PR #153, issue #152; `tepochtli/fa-auth-m8:2.4.0` manifest list `sha256:13f7f109…` = `2.4`, `2`, `latest`, pulled, in-container `__version__` `2.4.0` on `auth-sdk-m8` `3.3.0`). Minor: the account-security release (Wave 1 of the account-lifecycle plan); contract stays `fa-auth-m8@2.0`. `2.3.0` (2026-12-06, `fea3f8e`, PR #151) precedes it |
 | `imgtools_m8` | 2.1.3 | 2.1.3 | — published (2026-09-26, tag `v2.1.3` on `origin`, on PyPI; PR #75 — CI and dev-requirement bumps only, dependencies unchanged since `2.1.1`) |
-| `security-tests-m8` | 0.7.0 | 0.7.0 | — published |
+| `security-tests-m8` | 0.8.0 | 0.8.0 | — published (2026-12-07, tag `v0.8.0` = `main` `212da37`, PR #42: the AI-gateway live suite with `T88` and the `T34c` rotation rows `o01`–`o08`; PyPI `0.8.0` wheel sha256 `50a8f730…` read back from `/pypi/security-tests-m8/0.8.0/json` and matched on download, `License-Expression` `MIT`; the project page still answered `0.7.1` from the CDN at read time; SPDX SBOM on the GitHub release). `0.7.1` (tag = `442b948`, PR #40) was the AI-gateway plan's `T34a` |
 | `media-sdk-m8` | 1.0.0 | 1.0.0 | — published (2026-09-15; see *Wave 8 publish* below) |
-| `media-service-m8` | 3.0.2 | 3.0.2 | — published (2026-09-26, tag `v3.0.2` = `main` `35e518b`; `tepochtli/media-service-m8:3.0.2` pulled, `__version__` `3.0.2`). Carries `B23`, `B27`, `B29`, `B30` and `B32`; `3.0.0`/`3.0.1` published 2026-09-16, see *Wave 8 publish* below |
-| `media-worker-m8` | 1.0.2 | 1.0.2 | — published (2026-09-26, tag `v1.0.2` = `main` `de3282b`, the `imgtools_m8` `2.1.3` pin merge, PR #10; `tepochtli/media-worker-m8:1.0.2` pulled, `__version__` `1.0.2`). Carries `B29`, `B30` and the `imgtools_m8` `2.1.3` pin |
-| `prompt-engine-m8` | 2.2.1 | 2.2.1 | — published (2026-09-26, tag `v2.2.1` = `main` `fd74ef3`; `tepochtli/prompt-engine-m8:2.2.1` pulled, `__version__` `2.2.1`). Carries `B23`, `B24`, `B27`, `B29`, `B30` and `B32` |
-| `reparto-docente-m8` | 2.2.2 | 2.2.2 | — published (2026-09-26, tag `v2.2.2` = `main` `169121b`; `tepochtli/reparto-docente-m8:2.2.2` pulled, `__version__` `2.2.2`). Carries `B27`, `B28`, `B30` and `B32` |
+| `media-service-m8` | 3.0.6 | 3.0.6 | — published (2026-12-07, tag `v3.0.6` = `main` `3dca0b9`, PR #36, issue #35; `tepochtli/media-service-m8:3.0.6` digest `sha256:c4c6fa7d…` = `latest`, pulled, `__version__` `3.0.6` on `fastapi-m8` 4.7.0 / `auth-sdk-m8` 3.3.0). Patch: the `fa-auth-m8` 2.4.0 cascade (stacks only) |
+| `media-worker-m8` | 1.0.3 | 1.0.3 | — published (2026-12-03, tag `v1.0.3` = `f4f7edc`, PR #13; `tepochtli/media-worker-m8:1.0.3` digest `sha256:c1959172…`, pulled, `__version__` `1.0.3`). `main` `5ec7620` adds only the CHANGELOG note for #11 (PR #14), so the version is unchanged |
+| `prompt-engine-m8` | 2.2.4 | 2.2.4 | — published (2026-12-07, tag `v2.2.4` = `main` `d650624`, PR #66, issue #65; `tepochtli/prompt-engine-m8:2.2.4` digest `sha256:9b23af26…` = `latest`, pulled, `__version__` `2.2.4` on `fastapi-m8` 4.7.0 / `auth-sdk-m8` 3.3.0). Patch: the `fa-auth-m8` 2.4.0 cascade (stacks only) |
+| `reparto-docente-m8` | 2.2.5 | 2.2.5 | — published (2026-12-07, tag `v2.2.5` = `main` `a83af9e`, PR #55, issue #54 (`DocentesTools`); `tepochtli/reparto-docente-m8:2.2.5` digest `sha256:df38458d…` = `latest`, pulled, `__version__` `2.2.5` on `fastapi-m8` 4.7.0 / `auth-sdk-m8` 3.3.0). Patch: the `fa-auth-m8` 2.4.0 cascade (stack only) |
 | `fa-ui-m8` | — never published | 0.1.0 | pending |
-| `ai-sdk-m8` | 0.3.0 | 0.3.0 | — published (2026-12-05, tag `v0.3.0` = `main` `c5b2dd8`, PR #11; PyPI `latest` `0.3.0`, uploaded by the `PiPy.yml` Trusted Publishing workflow; SPDX SBOM on the GitHub release). `0.2.0` (2026-10-20, `e1003f8`, PR #6) and the `0.1.0` scaffold (2026-10-18, `ba230de`) precede it |
+| `ai-sdk-m8` | 0.3.1 | 0.3.1 | — published (2026-12-06, tag `v0.3.1` = `main` `7e03f65`, PR #12; PyPI `latest` `0.3.1`, `License-Expression` `MIT`, uploaded by the `PiPy.yml` Trusted Publishing workflow; SPDX SBOM on the GitHub release declaring `ai-sdk-m8` `0.3.1` `MIT` among 16 packages, runtime closure included). The AI-gateway plan's `T14b`. `0.3.0` (2026-12-05, tag `v0.3.0` = `main` `c5b2dd8`, PR #11; PyPI `latest` `0.3.0`, uploaded by the `PiPy.yml` Trusted Publishing workflow; SPDX SBOM on the GitHub release). `0.2.0` (2026-10-20, `e1003f8`, PR #6) and the `0.1.0` scaffold (2026-10-18, `ba230de`) precede it |
 | `ai-gateway-m8` | 0.2.0 | 0.2.0 | — published (2026-12-07, tag `v0.2.0` = `main` `d2f5f9b`, PR #47, issue #46; `tepochtli/ai-gateway-m8:0.2.0` digest `sha256:5cf4222a…` (amd64, arm64), pulled, in-container `__version__` `0.2.0`; signature and SLSA provenance verified on the digest before the tags and again on read-back; SPDX SBOM and Trivy report on the GitHub release). The AI-gateway plan's `T35`. `0.1.0` (2026-10-18, tag `v0.1.0` = `ae8d125`, digest `sha256:13d00513…`) was the scaffold release |
-| `doctools-m8` | 0.1.0 | 0.1.0 | — published (2026-10-18, tag `v0.1.0` = `c81fb5b`, an ancestor of `main` `522449e`; PyPI `latest` `0.1.0`). The scaffold release |
-| `astro-ui-m8` | 1.5.3 | 1.5.3 | — published (2026-09-27, tag `v1.5.3` = `main` `6ec692b`, PR #19; npm `latest` `1.5.3`; tarball ships `lucide-react` peer `^1.28.0`, no longer exactly `1.28.0`). Adds the fleet's dependency compatibility gate and `.npmrc` (see *Wave 10* below). `1.5.2` (PR #18, `a4a14b8`) was the first tarball to ship `CHANGELOG.md` (`G38`) |
-| `astro-auth-m8` | 2.7.2 | 2.7.2 | — published (2026-09-27, tag `v2.7.2` = `main` `3403f99`, PR #33; npm `latest` `2.7.2`; tarball ships ui `^1.5.3`, peers `@astrojs/react` `^6.0.1 \|\| ^7.0.0` and `@astrojs/starlight` `^0.41.3 \|\| ^0.42.0`, `testedServiceVersion` `2.2.3`). Patch (`Wave 10`). `2.7.1` (PR #32, `eee73b9`) tracked `astro-ui-m8` `1.5.2` (`B39`); `2.7.0` (PR #29, `a5273f6`) tracked `fa-auth-m8` `2.2.3` (`B31`) |
-| `astro-media-m8` | 2.3.2 | 2.3.2 | — published (2026-09-27, tag `v2.3.2` = `main` `ed8d68c`, PR #19; npm `latest` `2.3.2`; tarball tests `media-service-m8` `3.0.2`, ui `^1.5.3`, auth peer `^2.7.2`, the two widened `@astrojs` peers). Patch (`Wave 10`). `2.3.1` (PR #18, `0cd04eb`) tracked `B39`; `2.3.0` (PR #16, `4bcd4f6`) tracked `media-service-m8` `3.0.2`; `2.1.0` and `2.2.0` were published 2026-09-16, see *Wave 8 publish* below |
-| `astro-prompt-m8` | 2.2.2 | 2.2.2 | — published (2026-09-27, tag `v2.2.2` = `main` `7bc4198`, PR #24; npm `latest` `2.2.2`; tarball tests `prompt-engine-m8` `2.2.1`, ui `^1.5.3`, auth peer `^2.7.2`, the two widened `@astrojs` peers). Patch (`Wave 10`). `2.2.1` (PR #23, `c92edac`) tracked `B39`; `2.2.0` (PR #21, `b9dcebf`) was the renumbered, never-shipped `2.1.1` |
-| `astro-reparto-m8` | 2.3.2 | 2.3.2 | — published (2026-09-27, tag `v2.3.2` = `main` `cc27216`, PR #12; npm `latest` `2.3.2`; tarball tests `reparto-docente-m8` `2.2.2`, ui `^1.5.3`, auth peer `^2.7.2`, the two widened `@astrojs` peers, `astro` peer `^7.0.9`). Patch (`Wave 10`). `2.3.1` (PR #11, `f43721b`) tracked `B39`; see *`astro-reparto-m8` 2.3.0 — the service-version gate* below |
+| `doctools-m8` | 0.2.0 | 0.2.0 | — published (2026-12-05, tag `v0.2.0` = `main` `e55d71f`, PR #14; PyPI `latest` `0.2.0`, uploaded by the `PiPy.yml` Trusted Publishing workflow; SPDX SBOM on the GitHub release declaring `doctools-m8` `0.2.0` `Apache-2.0`). Carries the doctools plan's `T41`, `T42` and `T42a`. The `0.1.0` scaffold (2026-10-18, `c81fb5b`) precedes it |
+| `astro-ui-m8` | 1.5.4 | 1.5.4 | — published (2026-12-06, tag `v1.5.4` = `main` `d8b08a2`, PR #26; npm `latest` `1.5.4`, `gitHead` `d8b08a2`) |
+| `astro-auth-m8` | 2.7.5 | 2.7.5 | — published (2026-12-07, tag `v2.7.5` = `main` `d05149b`, PR #47, issue #46; npm `latest` `2.7.5`, `gitHead` `d05149b`, SLSA provenance; tarball sha512 = the registry's `integrity`; tarball ships ui `^1.5.4`, `faAuthM8` `fa-auth-m8@2.0`, `>=2.0.0 <3.0.0`, and a `compatibility` export with tested `2.4.0`). Patch (`D-o`): tested version only; the `U0` release with floor `2.4.0` follows after `G1` |
+| `astro-media-m8` | 2.3.5 | 2.3.5 | — published (2026-12-07, tag `v2.3.5` = `main` `436ed8a`, PR #33, issue #32; npm `latest` `2.3.5`, `gitHead` `436ed8a`, SLSA provenance; tarball sha512 = the registry's `integrity`; tarball ships ui `^1.5.4`, auth peer `^2.7.5`, `media-service-m8@1.1`, `>=2.0.0 <4.0.0`, tested `3.0.6`) |
+| `astro-prompt-m8` | 2.2.5 | 2.2.5 | — published (2026-12-07, tag `v2.2.5` = `main` `4b9564f`, PR #36, issue #35; npm `latest` `2.2.5`, `gitHead` `4b9564f`, SLSA provenance; tarball sha512 = the registry's `integrity`; tarball ships ui `^1.5.4`, auth peer `^2.7.5`, `prompt-engine-m8@2.1.0`, `>=2.1.0 <3.0.0`, tested `2.2.4`) |
+| `astro-reparto-m8` | 2.3.5 | 2.3.5 | — published (2026-12-07, tag `v2.3.5` = `main` `d7d75cf`, PR #18, issue #17 (`DocentesTools`); npm `latest` `2.3.5`, `gitHead` `d7d75cf`, SLSA provenance; tarball sha512 = the registry's `integrity`; tarball ships ui `^1.5.4`, auth peer `^2.7.5`, `reparto-docente-m8@2.0.0`, `>=2.0.0 <3.0.0`, tested `2.2.5`) |
 
 Three rows moved on 2026-08-23, each re-read against its own remote rather
 than as part of a fleet sweep. `prompt-engine-m8` `1.0.0` → `2.0.0` and
@@ -673,10 +678,16 @@ versions coincide, so one range brackets both.
 
 | Service | Package version | Contract | Client gate (`<plugin>/src/runtime/compatibility.ts`) |
 | --- | --- | --- | --- |
-| `fa-auth-m8` | 2.2.1 | `fa-auth-m8@2.0` | `astro-auth-m8` `>=2.0.0 <3.0.0` |
-| `media-service-m8` | 3.0.1 | `media-service-m8@1.1` | `astro-media-m8` `>=2.0.0 <4.0.0` (published in `2.1.0`; `2.2.0` tests against `3.0.1`) |
-| `prompt-engine-m8` | 2.2.0 | `prompt-engine-m8@2.1.0` | `astro-prompt-m8` `>=2.1.0 <3.0.0` |
-| `reparto-docente-m8` | 2.2.0 | `reparto-docente-m8@2.0.0` | `astro-reparto-m8` contract-only (no numeric service gate); `2.2.0` tests against `2.2.0` |
+| `fa-auth-m8` | 2.4.0 | `fa-auth-m8@2.0` (`CONTRACT_RANGE` `>=2.0.0 <3.0.0`) | `astro-auth-m8` `2.7.5` `>=2.0.0 <3.0.0`, tested `2.4.0` |
+| `media-service-m8` | 3.0.6 | `media-service-m8@1.1` (`CONTRACT_RANGE` `>=3.0.0 <4.0.0`) | `astro-media-m8` `2.3.5` `>=2.0.0 <4.0.0`, tested `3.0.6` |
+| `prompt-engine-m8` | 2.2.4 | `prompt-engine-m8@2.1.0` (`CONTRACT_RANGE` `>=2.1.0 <3.0.0`) | `astro-prompt-m8` `2.2.5` `>=2.1.0 <3.0.0`, tested `2.2.4` |
+| `reparto-docente-m8` | 2.2.5 | `reparto-docente-m8@2.0.0` (`CONTRACT_RANGE` `>=2.0.0 <3.0.0`) | `astro-reparto-m8` `2.3.5` `>=2.0.0 <3.0.0` (numeric gate since `2.3.0`), tested `2.2.5` |
+
+Re-measured 2026-12-07 from each service's `origin/main` and each plugin's
+published npm tarball (`dist/src/runtime/compatibility.js` and the
+`package.json` metadata block, which agree in all four). Every plugin's
+tested version equals its backend's published version, and every gate
+admits it (re-read after the `fa-auth-m8` 2.4.0 cascade's Phase 6).
 
 `ai-gateway-m8` (registered 2026-10-17) joined this axis with its `0.1.0`
 scaffold release (2026-10-18): `ai_gateway/core/config.py` at `v0.1.0` sets
@@ -1690,6 +1701,98 @@ and Docker Hub.
     helpers. Its consumers are `ai-gateway-m8` (`requirements_base.txt`
     still names `>=0.2.0,<0.3.0`; the pin and lock move when it switches
     to the helpers) and the media plan's `T59`/`T61`.
+- **`doctools-m8` 0.2.0** (2026-12-05). Tag `v0.2.0` = `main` `e55d71f`
+  (PR #14, issue #13), and PyPI `latest` is `0.2.0` (wheel SHA-256
+  `ea5ab6cd…`, sdist `65d9d835…`).
+  - PyPI's provenance names the publisher as GitHub `mano8/doctools-m8`,
+    workflow `PiPy.yml`: Trusted Publishing, with no upload token.
+  - The GitHub release carries `doctools-m8-v0.2.0.sbom.spdx.json`. It
+    declares `doctools-m8` `0.2.0` under `Apache-2.0` among 18 packages.
+    This is the first fleet library SBOM built from the wheel, not the
+    checkout.
+  - `doctools-m8[pdf,provenance]==0.2.0` installs from PyPI in a clean
+    venv, and `pdf` and `provenance` import.
+  - The release carries the doctools plan's `T41`, `T42` and `T42a`. It is
+    `0.2.0` because `0.1.0` is the empty scaffold, so the plan's later
+    release (`T53`) is `0.3.0`.
+
+### The `auth-sdk-m8` 3.3.0 cascade, and the matrix re-read against the registries (2026-12-06)
+
+The AI-gateway plan's `T34c` cut `auth-sdk-m8` 3.3.0 (one client id may hold
+two secret digests, for a rotation overlap) and `fastapi-m8` 4.7.0 (its
+re-export, floor `>=3.3.0`). Both are published and read back:
+
+| Package | Version | Tag = `main` merge | Floors it ships |
+| --- | --- | --- | --- |
+| `auth-sdk-m8` | `3.3.0` | `816fc69` (PR #107) | — |
+| `fastapi-m8` | `4.7.0` | `58951d9` (PR #57) | `auth-sdk-m8>=3.3.0,<4.0.0`; `COMPAT_MATRIX` `4.7` |
+
+- PyPI's top-level JSON for `fastapi-m8` still said `4.6.2` for some minutes
+  after the upload. The version JSON (`/pypi/fastapi-m8/4.7.0/json`) and the
+  simple index already listed `4.7.0`, and `pip` needed `--no-cache-dir` to
+  see it. A read-back therefore uses the version endpoint, not `latest`
+  alone.
+- `fa-auth-m8` `2.3.0` followed (PR #151, tag `v2.3.0` = `fea3f8e`, image pulled
+  and read back the same day), and the consumer services and
+  the front end follow it in the cascade ledger
+  (`.workspace/plans/stack/todo/2026-12-06-auth-sdk-m8-3.3.0-cascade.md`).
+
+On the same day, before those rows move, the whole matrix was re-read from
+the registries, because the map and the published table still showed the
+September state:
+
+- **Python libraries:** PyPI for the versions above.
+- **Service images:** each image's newest semver tag on Docker Hub equals its
+  repository's newest `v*` tag. Each was pulled, and `__version__` was read in
+  the container with `--network none`. `ai-gateway-m8`'s newest is still
+  `0.1.0` and was not pulled; its `main` carries the unreleased `0.2.0`
+  (`T35`).
+- **Astro packages:** npm `latest` (registry API), each equal to its `v*` tag
+  on `main` (`gitHead`). Each tarball's `compatibility` export and its
+  `package.json` metadata block agree on contract, range and tested version.
+- **`fa-ui-m8/app`** (`main`, version `0.1.0`, never published) floors
+  `@mano8/astro-auth-m8` `^2.7.3` and `@mano8/astro-ui-m8` `^1.5.4`, both
+  the published versions. It does not list the business plugins as npm
+  dependencies, as recorded above.
+
+Front-end alignment holds on every axis: each plugin's tested version is its
+backend's published version, and each gate admits it. `fa-auth-m8` `2.3.0`
+is inside `astro-auth-m8`'s `>=2.0.0 <3.0.0`, so the pending minor needs only
+a tested-version move (Phase 6) after it publishes, not a range or contract
+change: `CONTRACT_VERSION` stays `2.0`.
+
+**Consumer releases read back (2026-12-06).** `media-service-m8` 3.0.5
+(PR #34), `prompt-engine-m8` 2.2.3 (PR #64) and `reparto-docente-m8` 2.2.4
+(PR #53, `DocentesTools`) were merged and tagged; each tag equals its
+`main` merge. Each `Publish Docker Image` run is green. Each image was pulled
+and run with `--network none`: `__version__` equals the tag, and the image
+carries `fastapi-m8` 4.7.0 on `auth-sdk-m8` 3.3.0 with
+`MAX_DIGESTS_PER_CLIENT` 2. `ai-gateway-m8` takes the same floor and lock in
+PR #35, riding its unpublished 0.2.0 (`T35` releases it). Left for the front
+end: the `fa-ui-m8` stack tags (`fa-auth-m8` 2.3.0, `media-service-m8`
+3.0.5) and the four plugins' tested versions (Phase 6).
+
+**`astro-auth-m8` 2.7.4 read back (2026-12-06).** PR #43; tag `v2.7.4` =
+`main` `24fe8d9`; `Publish Package` green; npm `latest` `2.7.4` with
+attestations; the tarball's `compatibility` export and `faAuthM8` block carry
+tested `2.3.0`, contract `fa-auth-m8@2.0`, range `>=2.0.0 <3.0.0`. The three
+sibling plugins are in review (`astro-media-m8` 2.3.4, `astro-prompt-m8`
+2.2.4, `astro-reparto-m8` 2.3.4).
+
+**The three sibling plugins read back (2026-12-06).** `astro-media-m8` 2.3.4
+(PR #29), `astro-prompt-m8` 2.2.4 (PR #34) and `astro-reparto-m8` 2.3.4
+(PR #16, `DocentesTools`): each tag = its `main` merge, each `Publish
+Package` run green, npm `latest` per the dist-tags endpoint (the full
+packument was CDN-stale for two of them for a few minutes, and their tarball
+URLs answered `404` until propagation), attestations present, tarball sha512
+= the registry's `integrity`, and each tarball's `compatibility` export
+carries the new tested version with the auth peer at `^2.7.4`. `fa-ui-m8`'s
+stack repins and app floor are in PR #71.
+
+Still behind and owned elsewhere: the conformance pair
+(`scripts/conformance/local_package_matrix.py`,
+`.github/workflows/cross-repo-conformance.yml`) is at `3.1.0` / `4.2.1` /
+`2.0.0`. Moving it re-runs the harness, so it is a separate, authorized step.
 
 ### The `ai-gateway-m8` 0.2.0 release (2026-12-07)
 
@@ -1719,6 +1822,60 @@ scaffold.
 - The image joins the [Debian patch-layer](debian-patch-layer.md) scope
   (six images): the fleet's base digest `caaf35…` and the identical `RUN`
   block.
+
+### The `fa-auth-m8` 2.4.0 cascade (2026-12-07)
+
+`fa-auth-m8` 2.4.0 is the account-security release: Wave 1 of the
+account-lifecycle plan, `R1`. Its cascade (`R1C`) walked
+[dependency cascade](dependency-cascade.md) Phases 5–7, with no SDK or
+fastapi release. The plugin order was corrected the same day:
+`astro-ui-m8` → `astro-auth-m8` → the siblings → `fa-ui-m8`. Ledger:
+`.workspace/plans/stack/todo/2026-12-07-fa-auth-m8-2.4.0-cascade.md`.
+
+Every release below was read back before anything pinned it:
+- **Images:** pulled. Each `__version__` was read in the container with
+  `--network none`, and each digest is also `latest`.
+- **Plugins:** npm `latest` from the dist-tags endpoint, `gitHead` equal to
+  the tag, SLSA provenance, and the tarball sha512 equal to the registry's
+  `integrity`. Each tarball's `compatibility` export and `package.json`
+  metadata block carry the tested version.
+
+| Repository | Version | Tag = `main` merge | What it carries |
+| --- | --- | --- | --- |
+| `fa-auth-m8` | `2.4.0` | `b9b67a3` (PR #153) | the release; image `sha256:13f7f109…`, on `auth-sdk-m8` 3.3.0 |
+| `media-service-m8` | `3.0.6` | `3dca0b9` (PR #36) | stacks pin `fa-auth-m8` 2.4.0; image `sha256:c4c6fa7d…` |
+| `prompt-engine-m8` | `2.2.4` | `d650624` (PR #66) | same; image `sha256:9b23af26…` |
+| `reparto-docente-m8` | `2.2.5` | `a83af9e` (PR #55, `DocentesTools`) | same; image `sha256:df38458d…` |
+| `ai-gateway-m8` | — (rides `[Unreleased]`) | `1cd8247` (PR #54) | stacks pin `fa-auth-m8` 2.4.0; no release, by the human's ruling |
+| `astro-auth-m8` | `2.7.5` | `d05149b` (PR #47) | tested `2.4.0`, a patch (plan `D-o`) |
+| `astro-media-m8` | `2.3.5` | `436ed8a` (PR #33) | tested `3.0.6`, auth peer `^2.7.5` |
+| `astro-prompt-m8` | `2.2.5` | `4b9564f` (PR #36) | tested `2.2.4`, auth peer `^2.7.5` |
+| `astro-reparto-m8` | `2.3.5` | `d7d75cf` (PR #18, `DocentesTools`) | tested `2.2.5`, auth peer `^2.7.5` |
+
+- **Stack content.** Every consumer stack also took `S1G`'s proxy pin:
+  - Traefik on a fixed `ipv4_address` outside an `ip_range` (`172.16.0.2`;
+    `ai-gateway-m8` uses `10.249.0.2` on its internal `app_net`);
+  - `TRUSTED_PROXY_IPS=<addr>/32` in each `auth.env*` template;
+  - the `/user` Google callback example;
+  - every setting its owner's templates document, commented.
+- **`astro-ui-m8`** had no change of its own, so `1.5.4` stays.
+- **`astro-auth-m8`** releases again after `G1`: `U0`, plus the floor
+  `>=2.4.0`. Until then, 2.7.5's headless email change is refused by 2.4.0,
+  which fails closed. `fa-ui-m8` shows the email read-only.
+- **`fa-ui-m8`** (PR #73, issue #72, merged as `86af11d`; never published):
+  - its stacks pin `fa-auth-m8` 2.4.0 and `media-service-m8` 3.0.6;
+  - `app/` floors `astro-auth-m8` `^2.7.5`, and the optional
+    `astro-media-m8` `^2.3.5`, `astro-prompt-m8` `^2.2.5` and
+    `astro-reparto-m8` `^2.3.5`, with the lock moving those four entries
+    only.
+- **Conformance** (workspace PR #4): `ISSUER_REF` and
+  `EXPECTED_ISSUER_VERSION` moved to `2.4.0`, and the reparto refs to
+  `v2.2.5` / `v2.3.5`. The harness passes 154/154.
+- **Operator-local, not delivered by any commit:**
+  - `rpi_server/docente_reparto` stays on its pre-cascade pins until the
+    operator asks (`N130`);
+  - real `auth.env` files need `TRUSTED_PROXY_IPS=<addr>/32`. It was added by
+    key name to `ai-gateway-m8/docker_compose/vault_kv_m8/auth.env`.
 
 ## One documented read command per mechanism
 

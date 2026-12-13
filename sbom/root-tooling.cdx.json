@@ -3,11 +3,11 @@
   "bomFormat": "CycloneDX",
   "components": [
     {
-      "bom-ref": "application:@anthropic-ai/claude-code@2.1.302",
+      "bom-ref": "application:@anthropic-ai/claude-code@2.1.303",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "60d7eb7f12fbb28a52533fe8be5884097403562aa02dc73991a021c7067e29a5"
+          "content": "375988f457756524234695cf2d8f64ace99c5f68682e47ea24862a843c191450"
         }
       ],
       "name": "@anthropic-ai/claude-code",
@@ -18,14 +18,14 @@
         }
       ],
       "type": "application",
-      "version": "2.1.302"
+      "version": "2.1.303"
     },
     {
-      "bom-ref": "application:@openai/codex@0.144.6",
+      "bom-ref": "application:@openai/codex@0.163.0",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "134063e133f0b4244fa3b251acf973d4fe4b4aeeacbdc135211bf480f59f1477"
+          "content": "61b0194f3bb6534439c8d26a3ed57d0805f84b884588b761795323eeb92fcf70"
         }
       ],
       "name": "@openai/codex",
@@ -36,7 +36,7 @@
         }
       ],
       "type": "application",
-      "version": "0.144.6"
+      "version": "0.163.0"
     },
     {
       "bom-ref": "application:actions/checkout@v6.0.1",
@@ -71,7 +71,7 @@
       "version": "v6.2.0"
     },
     {
-      "bom-ref": "application:docker-compose-plugin@5.3.1-1~ubuntu.26.04~resolute",
+      "bom-ref": "application:docker-compose-plugin@5.6.0-1~ubuntu.26.04~resolute",
       "name": "docker-compose-plugin",
       "properties": [
         {
@@ -80,7 +80,19 @@
         }
       ],
       "type": "application",
-      "version": "5.3.1-1~ubuntu.26.04~resolute"
+      "version": "5.6.0-1~ubuntu.26.04~resolute"
+    },
+    {
+      "bom-ref": "application:gh@2.102.0",
+      "name": "gh",
+      "properties": [
+        {
+          "name": "m8:source",
+          "value": ".devcontainer/bootstrap-lock.json"
+        }
+      ],
+      "type": "application",
+      "version": "2.102.0"
     },
     {
       "bom-ref": "application:git@1:2.53.0-1ubuntu1",
@@ -125,11 +137,11 @@
       "version": "1.8.1-4ubuntu2"
     },
     {
-      "bom-ref": "application:node@24.16.0",
+      "bom-ref": "application:node@24.22.0",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b2959781cc5a74c357ffa02367efa8a0330cbb1c9cb347732fdfaaaca381cbcd"
+          "content": "67ca5783febb8bf85736c79fcdd92c8d6d465a0eb2a082672bcdfa76a506751c"
         }
       ],
       "name": "node",
@@ -140,7 +152,25 @@
         }
       ],
       "type": "application",
-      "version": "24.16.0"
+      "version": "24.22.0"
+    },
+    {
+      "bom-ref": "application:opencode-ai@1.19.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "179ca421d61eefeadfa0c50e084a6e79c1623734732f0f4593f81ccfd3ab7ee9"
+        }
+      ],
+      "name": "opencode-ai",
+      "properties": [
+        {
+          "name": "m8:source",
+          "value": ".devcontainer/bootstrap-lock.json"
+        }
+      ],
+      "type": "application",
+      "version": "1.19.3"
     },
     {
       "bom-ref": "application:python@3.12.13",
@@ -227,11 +257,11 @@
       "version": "code-nonroot"
     },
     {
-      "bom-ref": "container:ghcr.io/devcontainers/features/docker-outside-of-docker:1@1.10.0",
+      "bom-ref": "container:ghcr.io/devcontainers/features/docker-outside-of-docker:1@1.10.1",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c2c2cf829505ead8e4892c88c31b6594ae94a2bbb209e16e1fac456c1a3a624e"
+          "content": "698f5900fac471e046c6e9d4333fec88c0e8d952c713494fa0712dce80baeca0"
         }
       ],
       "name": "ghcr.io/devcontainers/features/docker-outside-of-docker:1",
@@ -242,14 +272,32 @@
         }
       ],
       "type": "container",
-      "version": "1.10.0"
+      "version": "1.10.1"
     },
     {
-      "bom-ref": "container:ghcr.io/devcontainers/features/node:2@2.0.0",
+      "bom-ref": "container:ghcr.io/devcontainers/features/github-cli:1@1.1.3",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "fedd4c11f7adfb64283b578dddc7da906728daa25fa293351c9d913231acf12f"
+          "content": "bd7ab48a832228f633239277552c30b353867fef2e5b037e064b4e64f0b843f2"
+        }
+      ],
+      "name": "ghcr.io/devcontainers/features/github-cli:1",
+      "properties": [
+        {
+          "name": "m8:source",
+          "value": ".devcontainer/devcontainer-lock.json"
+        }
+      ],
+      "type": "container",
+      "version": "1.1.3"
+    },
+    {
+      "bom-ref": "container:ghcr.io/devcontainers/features/node:2@2.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2a19d3b0b3879437637cfd292eb29fee0afcfbe6364e33db9afc4f80c5c1f956"
         }
       ],
       "name": "ghcr.io/devcontainers/features/node:2",
@@ -260,7 +308,7 @@
         }
       ],
       "type": "container",
-      "version": "2.0.0"
+      "version": "2.1.1"
     },
     {
       "bom-ref": "container:mcr.microsoft.com/devcontainers/base:ubuntu@mcr.microsoft.com/devcontainers/base@sha256:36c0ae9fe6bfa914cf7eb05b08b09a3a31961dc76eed6fbb75179382c817582c",
@@ -539,7 +587,7 @@
       "version": "49.0.0"
     },
     {
-      "bom-ref": "library:curl@8.18.0-1ubuntu2.3",
+      "bom-ref": "library:curl@8.18.0-1ubuntu2.8",
       "name": "curl",
       "properties": [
         {
@@ -548,7 +596,7 @@
         }
       ],
       "type": "library",
-      "version": "8.18.0-1ubuntu2.3"
+      "version": "8.18.0-1ubuntu2.8"
     },
     {
       "bom-ref": "library:distro@1.9.0",
@@ -1981,7 +2029,7 @@
     "component": {
       "name": "fa-workspace-root-tooling",
       "type": "application",
-      "version": "09d41122d6cde71b16aa6d38c5b1d8bc89c81275f35248b5244a11d85d209b3a"
+      "version": "7884a40461d63e28ca85ac00b57128ee2ec6ca28bd7de4206fceaebcffaafeaf"
     },
     "properties": [
       {
@@ -1994,19 +2042,19 @@
       },
       {
         "name": "m8:source-sha256:.devcontainer/bootstrap-lock.json",
-        "value": "5be0edb93546a0e5b5a55cea2ddbabc8f3c1076459d41bf698efd19fb0b4cc2d"
+        "value": "5008437fd9b0d796dc64669273f5f0f4d3662c80ed5271b42fb1fc22147cbc92"
       },
       {
         "name": "m8:source-sha256:.devcontainer/devcontainer-lock.json",
-        "value": "f89f6ff0eaf03ebff52169032b800168d94f250e127fdb9eb51b51dc74238789"
+        "value": "1440085ab851419553cdf7597370a0ff28e287f61f8c46c399aff8e92ca1c6b7"
       },
       {
         "name": "m8:source-sha256:.devcontainer/devcontainer.json",
-        "value": "4f4a808e2ce07a34d31eab7f44dcfafe23ecec7b39beebb93d20077c5ea5559f"
+        "value": "29fdb91ed1f74d4acd6effb3393c2cde134bc631328c61f9e483b94b838837e9"
       },
       {
         "name": "m8:source-sha256:.devcontainer/docker-compose.devcontainer.yml",
-        "value": "fabc4f57436d63ce9dd04210a0b331605b31a63fd8f1bc8e3a2b49a6449bfb34"
+        "value": "c27c680973e27f3473f12927fdb5b307f30e91fcc47572a874c8e95bdd814da9"
       },
       {
         "name": "m8:source-sha256:.devcontainer/headroom.requirements.lock",
@@ -2014,7 +2062,7 @@
       },
       {
         "name": "m8:source-sha256:.devcontainer/setup.sh",
-        "value": "71cb087f32c6b855f19af9bc515bd4a62edada21827689d0c2c48d546323c769"
+        "value": "e596b8accdb0d9ce9bc1f474093f7257eb2eba266e0b581ecd2ff389e0276f2d"
       },
       {
         "name": "m8:source-sha256:.github/workflows/root-tooling.requirements.lock",
@@ -2026,7 +2074,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:7b2467e1-19a6-5f7a-8f49-46ec6ca5a1c2",
+  "serialNumber": "urn:uuid:f4717e89-ba8f-5bc1-ac9e-27ad5bf02e27",
   "specVersion": "1.6",
   "version": 1
 }

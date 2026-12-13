@@ -35,6 +35,8 @@
 /.workspace/analyse/**
 .workspace/.runtime/
 .workspace/.cache/
+# Raspberry Pi host runbook: real ports, addresses, users and hardware. Local only.
+/.workspace/.rpi-deployment/
 
 # Versioned local safety hooks that reject commits and pushes containing TODO plans.
 !/.githooks/

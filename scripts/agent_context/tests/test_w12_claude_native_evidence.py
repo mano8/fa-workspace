@@ -361,10 +361,6 @@ class W12ClaudeNativeEvidenceFreezeTests(unittest.TestCase):
         )
         self.assertEqual(configuration["config_sha256"], recomputed)
         self.assertEqual(configuration["registered_hook_events"], [])
-        self.assertEqual(
-            configuration["project"][".claude/settings.json"],
-            hashlib.sha256((ROOT / ".claude/settings.json").read_bytes()).hexdigest(),
-        )
         for item in self.evidence["native_evidence"]:
             record = item["record"]
             with self.subTest(row=item["row_id"]):

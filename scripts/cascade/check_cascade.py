@@ -65,6 +65,9 @@ VERSION_FILES: dict[str, tuple[tuple[str, str], ...]] = {
     "astro-reparto-m8": ((PACKAGE_JSON, "package.json"),),
 }
 
+# pip constraint files that pin the platform packages exactly. A consumer
+# without them (ai-gateway-m8) is skipped: check_pin ignores a missing file.
+CONSTRAINT_FILES = ("constraints.txt", "constraints-all.txt")
 CONSUMER_PACKAGES = {
     "ai-gateway-m8": "ai_gateway",
     "media-service-m8": "media_service",
@@ -81,6 +84,7 @@ SERVICE_IMAGES = (
 # Directories whose files may state a service image tag. rpi_server is
 # operator-local (gitignored by the workspace); its findings are flagged so.
 IMAGE_TAG_ROOTS = (
+    "ai-gateway-m8/docker_compose",
     "fa-auth-m8/examples/docker_compose",
     "fa-ui-m8/docker_compose",
     "media-service-m8/docker_compose",
@@ -303,6 +307,8 @@ def check_fastapi(workspace: Path, targets: dict[str, str]) -> list[Finding]:
     sdk = targets.get("auth-sdk-m8")
     own = targets.get(repo)
     findings = check_pin(workspace, "2", repo, "pyproject.toml", "auth-sdk-m8", sdk, lock=False)
+    for constraints in CONSTRAINT_FILES:
+        findings += check_pin(workspace, "2", repo, constraints, "auth-sdk-m8", sdk, lock=True)
     if own is None or sdk is None:
         return findings
     minor = minor_of(own)
@@ -444,6 +450,11 @@ def check_services(workspace: Path, targets: dict[str, str]) -> list[Finding]:
         findings += check_pin(
             workspace, "3", repo, f"{package}/requirements_prod.lock", "auth-sdk-m8", sdk, lock=True
         )
+        for constraints in CONSTRAINT_FILES:
+            findings += check_pin(
+                workspace, "3", repo, constraints, "fastapi-m8", framework, lock=True
+            )
+            findings += check_pin(workspace, "3", repo, constraints, "auth-sdk-m8", sdk, lock=True)
     return findings
 
 

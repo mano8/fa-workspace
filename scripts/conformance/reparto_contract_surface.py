@@ -63,8 +63,16 @@ WITHDRAWN_DELETE_ITEM_PATHS = (
 )
 
 _VERSION_PATTERN = re.compile(
-    r"REPARTO_CONTRACT_VERSION\s*=\s*[\"']([^\"']+)[\"']",
+    r"\bREPARTO_CONTRACT_VERSION\s*=\s*[\"']([^\"']+)[\"']",
 )
+
+#: The form the plugin has used since 2026-08-16: a template literal built from
+#: other string constants of the same file, e.g.
+#: ``REPARTO_CONTRACT_VERSION = `${REPARTO_CONTRACT_ID}@${…_NUMBER}` as const``.
+_TEMPLATE_VERSION_PATTERN = re.compile(
+    r"\bREPARTO_CONTRACT_VERSION\s*=\s*`([^`]*)`",
+)
+_PLACEHOLDER = re.compile(r"\$\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}")
 
 #: One ``"name": { method: "M", path: "…" }`` entry. The path is matched as one
 #: or more adjacent string literals because prettier wraps a long path onto its
@@ -87,6 +95,45 @@ def workspace_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+def _declared_version(text: str) -> str:
+    """Return the declared contract version, plain string or template literal.
+
+    A template's every ``${NAME}`` must name a string constant of the same file;
+    anything else (an expression, an import, an unknown name) fails closed
+    rather than guessing a version.
+
+    Raises:
+        ConformanceError: if no version is declared or a placeholder cannot be
+            resolved.
+    """
+    plain = _VERSION_PATTERN.search(text)
+    if plain:
+        return plain.group(1)
+    template = _TEMPLATE_VERSION_PATTERN.search(text)
+    if not template:
+        raise ConformanceError(
+            f"no REPARTO_CONTRACT_VERSION in {PLUGIN_CONTRACT_SOURCE.as_posix()}"
+        )
+
+    def resolve(match: re.Match[str]) -> str:
+        name = match.group(1)
+        constant = re.search(rf"\b{re.escape(name)}\s*=\s*[\"']([^\"']+)[\"']", text)
+        if constant is None:
+            raise ConformanceError(
+                f"REPARTO_CONTRACT_VERSION in {PLUGIN_CONTRACT_SOURCE.as_posix()} "
+                f"names {name!r}, which is not a string constant of that file"
+            )
+        return constant.group(1)
+
+    version = _PLACEHOLDER.sub(resolve, template.group(1))
+    if "${" in version:
+        raise ConformanceError(
+            f"REPARTO_CONTRACT_VERSION in {PLUGIN_CONTRACT_SOURCE.as_posix()} "
+            "interpolates an expression, not a string constant of that file"
+        )
+    return version
+
+
 def parse_declared_contract(text: str) -> tuple[str, dict[str, tuple[str, str]]]:
     """Return ``(contract_version, {operation: (method, path)})`` from the source.
 
@@ -97,11 +144,7 @@ def parse_declared_contract(text: str) -> tuple[str, dict[str, tuple[str, str]]]
             parser does not understand would otherwise silently shrink the swept
             set and report green on an unchecked contract.
     """
-    version_match = _VERSION_PATTERN.search(text)
-    if not version_match:
-        raise ConformanceError(
-            f"no REPARTO_CONTRACT_VERSION in {PLUGIN_CONTRACT_SOURCE.as_posix()}"
-        )
+    version = _declared_version(text)
 
     operations: dict[str, tuple[str, str]] = {}
     for name, method, path_expression in _OPERATION_PATTERN.findall(text):
@@ -115,7 +158,7 @@ def parse_declared_contract(text: str) -> tuple[str, dict[str, tuple[str, str]]]
             f"{declared_entries}; the contract table's formatting changed and "
             "this parser no longer sees all of it"
         )
-    return version_match.group(1), operations
+    return version, operations
 
 
 def load_served_surface(path: Path) -> dict[str, object]:

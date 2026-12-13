@@ -1,6 +1,6 @@
 ---
 name: dependency-cascade
-description: Drive a release cascade that starts at auth-sdk-m8 or fastapi-m8 through fa-auth-m8, the consumer services, every compose stack, env templates and READMEs, the astro plugin compatibility matrices, and the workspace version matrix. Use when the user bumps or releases auth-sdk-m8 or fastapi-m8, asks to "cascade", "repin compose stacks", "propagate a version", or to update compat matrices after a platform release. Arguments are the root package and target version, e.g. `auth-sdk-m8 3.3.0`.
+description: Drive a release cascade that starts at auth-sdk-m8, fastapi-m8 or fa-auth-m8 through the consumer services, every compose stack, env templates and READMEs, the astro plugins in their layers (astro-ui-m8, astro-auth-m8, the sibling plugins, then fa-ui-m8), and the workspace version matrix. Use when the user bumps or releases auth-sdk-m8, fastapi-m8 or fa-auth-m8, asks to "cascade", "repin compose stacks", "repin the plugins", "propagate a version", or to update compat matrices after a platform release. Arguments are the root package and target version, e.g. `auth-sdk-m8 3.3.0` or `fa-auth-m8 2.4.0`.
 ---
 
 # Dependency cascade
@@ -38,7 +38,11 @@ descriptions: a fenced `markdown` block with no tool/model reference.
 ### 0. Plan
 
 1. Parse the root package and target version from the arguments; ask if
-   either is missing.
+   either is missing. The root sets where the walk starts:
+   - `auth-sdk-m8` or `fastapi-m8`: Phase 1 or 2, then every later phase.
+   - `fa-auth-m8`: its release is Phase 3 itself, so the walk starts at
+     Phase 5 (the stacks that pin it), then Phases 6 and 7.
+   - `astro-ui-m8`: Phase 6 from its first layer, then Phase 7.
 2. Load the workspace tool profile without printing values, then run the
    checker to get the work list:
 
@@ -60,7 +64,11 @@ descriptions: a fenced `markdown` block with no tool/model reference.
    For an `auth-sdk-m8` cascade, run it for `fastapi-m8` too once Phase 2 has
    a candidate ref.
 
-   A non-empty diff activates Phase 4 inside every later phase.
+   A non-empty diff activates Phase 4 inside every later phase. A
+   `fa-auth-m8` root has no `--env-diff`: compare every stack's `auth.env*`
+   template with the issuer's settings at the new tag by key name instead
+   (the doc's rule 6), and carry the release's own env changes (for example
+   a newly mandatory key) into Phase 5.
 4. For each repository in the graph, read its version with the documented
    command and its published state from `version-sources.md`, then decide
    *ride* or *new version* and the bump level using the doc's rules.
@@ -89,10 +97,28 @@ this session. Do not delegate mutating edits to subagents: each repository
 needs the user's answer at its own gate. A read-only search agent is fine for
 locating touchpoints the checker cannot see.
 
+Phase 6 is not one phase-wide step. Walk the doc's plugin layers in order
+(`astro-ui-m8`, `astro-auth-m8`, the three sibling plugins, `fa-ui-m8/app`),
+and treat each layer as its own gate:
+- A layer's floors name only releases that the layer above has published and
+  that you have read back.
+- Prepare the next layer locally while you wait if you like, but do not push
+  it before that read-back.
+- `astro-auth-m8` releases in every cascade that publishes `fa-auth-m8`,
+  because its tested version moves. That is a metadata-only patch if nothing
+  else changes. A plan may schedule a second, behavioural `astro-auth-m8`
+  release later; the cascade release does not wait for it.
+
 ### Gates
 
 At each phase's gate, **stop**. Tell the user what must happen outside the
 session (merge, tag, publish workflow) and what evidence you will read back.
+
+The GitHub broker refuses `pr merge`, `pr review` and `release create`
+(`~/m8-gh-broker/README.md`), so even with the user's authorization:
+- a review is a PR comment (`m8-gh pr comment`, body on stdin);
+- merge, tag and release are done by the human.
+Never work around a refusal.
 Resume only when the user says the release is out, then verify it yourself
 (registry read-back, pulled image `__version__`, npm `dist-tags.latest`) before
 pinning it anywhere. Never pin an unpublished version.

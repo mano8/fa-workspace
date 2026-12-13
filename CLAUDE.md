@@ -1,50 +1,36 @@
-# M8 Workspace
+# M8 Workspace — Claude
 
-This is the workspace-level entrypoint.
+`Workspace instruction set: m8-workspace-v2`
 
-For work inside a registered child repository, also load that repository's own CLAUDE.md.
-Workspace rules apply globally; repository rules apply only to that repository.
+Compact, hand-maintained Claude bootstrap. Shared meaning is owned by
+`.workspace/`, not by agent configuration. The workspace agent conventions
+are imported here:
 
----
+@.workspace/context/agent-conventions.md
 
-## Configuration Ownership
+## Scope
 
-- Shared workspace truth lives in `.workspace/`.
-- Claude-specific behavior lives in `CLAUDE.md` and `.claude/`.
-- Do NOT duplicate shared architecture, policies, plans, analyses, or status in
-  tool-specific directories.
+For a registered direct child, find its canonical root in
+[`repo-types.json`](.workspace/repo-types.json). Its instructions
+apply only within that repository and cannot authorize sibling
+work. A child must remain usable without this parent workspace.
 
----
+## Canonical owners
 
-## Load Strategy
+[Architecture](.workspace/architecture.md),
+[invariants](.workspace/invariants.json),
+[environment](.workspace/context/env.md),
+[policy index](.workspace/policy.index.json),
+[policy metadata](.workspace/policy.metadata.json) and the
+[agent-context contract](.workspace/contracts/agent-context-w2a.contract.md).
 
-1. Read `.workspace/architecture.md`
-2. Read `.workspace/repo-types.json`
-3. Resolve repo type
-4. Load `.workspace/policy.index.json`
-5. Load ONLY matched `.workspace/` context files
+## Claude delivery
 
-> ALWAYS also read the target repo's own `CLAUDE.md` before doing any work in
-> that repo, every session. The workspace root `CLAUDE.md` is the general one
-> for all repos; the per-repo `CLAUDE.md` carries repo-specific rules. Read both.
+The current Claude capability evidence is limited. Canonical resolved-context
+delivery needs a verified launcher that fails closed on an unverified
+preflight or handoff. Mutating or cross-repository tasks need the
+recorded human authorization the contract defines.
 
----
-
-## Context Priority (STRICT)
-
-If conflicts occur:
-
-1. env.md (highest priority)
-2. language policy (python/typescript/docker)
-3. architecture.md
-4. workspace.contract.md (validation only)
-
----
-
-## Hard Constraints
-
-- No cross-service imports without contracts
-- No platform awareness of services
-- No duplicated configuration across repos
-- No implicit architecture decisions outside `.workspace/`
-- NEVER ever mention a `co-authored-by` or similar aspects. In particular, never mention the tool used to create the commit message or PR.
+This bootstrap does not invoke the resolver or hand off context.
+Unwrapped native use is limited and is not canonical delivery. This
+file never imports `AGENTS.md`.

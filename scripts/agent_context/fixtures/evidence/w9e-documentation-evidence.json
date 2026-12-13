@@ -1,0 +1,41 @@
+{
+  "canonical_required_row": "codex-devcontainer-non-interactive",
+  "canonical_required_rows_2026_07_29": [
+    "codex-devcontainer-non-interactive",
+    "claude-devcontainer-non-interactive-hook-additional-context",
+    "claude-devcontainer-non-interactive-append-system-prompt"
+  ],
+  "current_lifecycle": [
+    "RESOLVED",
+    "PREPARED",
+    "SUBMISSION_STARTED",
+    "COMPLETED",
+    "EXECUTION_AMBIGUOUS",
+    "FAILED"
+  ],
+  "evidence_id": "w9e-documentation-2026-07-21",
+  "finding": "M-3",
+  "fresh_operation": "invalidate-named-runtime-generation-zero-new-thread",
+  "historical_artifacts": [
+    ".workspace/status/fa-workspace/agent-configuration-token-efficiency-w9-phase-9-4-2026-07-20.md",
+    ".workspace/status/fa-workspace/agent-configuration-token-efficiency-w9-phase-9-5-provisional-sol-review-2026-07-20.md"
+  ],
+  "limited_rows": [
+    "codex-devcontainer-interactive"
+  ],
+  "optional_rows_2026_07_29": [
+    "claude-devcontainer-interactive"
+  ],
+  "resumable_state": "COMPLETED",
+  "schema_version": 1,
+  "status": "CURRENT_POST_REMEDIATION",
+  "step": "10.9",
+  "unsupported_operations": [
+    "compact",
+    "client-native-clear"
+  ],
+  "unsupported_rows": [
+    "windows",
+    "host-posix"
+  ]
+}

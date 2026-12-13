@@ -1,0 +1,125 @@
+name: Cross-repo authorization conformance
+
+# Workspace-owned (fa-workspace) cross-repository conformance gate for the
+# Phase 5 conformance bullets — "local-package matrix + issuer/consumer parity"
+# and "API-key principal conformance (§3.12)"
+# (50-verification-conformance.md §6, TEST-CROSS-01; APIKEY-* in
+# 30-api-key-introspection.md). It installs the local platform packages in
+# dependency order (SDK -> fastapi) and runs the scripts/conformance harness.
+# It also runs the reparto contract-surface leg (docentes plan §13.2a): the
+# astro-reparto-m8 compatibility table's declared method+path pairs against the
+# surface reparto-docente-m8 publishes from its own openapi document.
+#
+# It is deliberately separate from workspace-policy-lint, which stays
+# child-agnostic and installs no platform packages.
+#
+# fa-workspace is NOT a monorepo: every child is its own GitHub repository, so a
+# fa-workspace checkout carries none of them. The harness needs the workspace
+# *layout* (siblings beside the root), so each child is checked out into its own
+# directory at the exact ref of the version matrix the harness declares in
+# scripts/conformance/local_package_matrix.py. Keep the two in step.
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Must match EXPECTED_*_VERSION in scripts/conformance/local_package_matrix.py.
+  # The published platform matrix (moved 2026-12-07 from 3.1.0 / 4.2.1 / 2.0.0).
+  SDK_REF: v3.3.0
+  FASTAPI_REF: v4.7.0
+  ISSUER_REF: v2.4.0
+  # The reparto seam (§13.2a): the plugin's declared contract table is compared
+  # with the service's tracked served-API-surface artifact. Both sides tracked
+  # the three-stage line's branches until it was released; both branch tips are
+  # now inside published tags (service v2.2.2+, plugin v2.3.2+), so both pin
+  # their newest release, like ISSUER_REF. They move when either side releases.
+  REPARTO_SERVICE_REF: v2.2.5
+  REPARTO_PLUGIN_REF: v2.3.5
+  RUFF_VERSION: 0.16.0
+
+jobs:
+  cross-repo-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          submodules: false
+      # The two platform packages are imported by the harness.
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          repository: mano8/auth-sdk-m8
+          ref: ${{ env.SDK_REF }}
+          path: auth-sdk-m8
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          repository: mano8/fastapi-m8
+          ref: ${{ env.FASTAPI_REF }}
+          path: fastapi-m8
+          fetch-depth: 1
+          persist-credentials: false
+      # The issuer is a service: it is never imported, only read for its
+      # declared version and dependency floors (ARCH-LAYER-DIRECTION).
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          repository: mano8/fa-auth-m8
+          ref: ${{ env.ISSUER_REF }}
+          path: fa-auth-m8
+          fetch-depth: 1
+          persist-credentials: false
+      # The reparto seam. Both are read as files only — the service is never
+      # imported (ARCH-LAYER-DIRECTION) and the plugin is a TypeScript package,
+      # so no Node toolchain is installed for it.
+      #
+      # Both live in the DocentesTools organisation, not mano8, so the job's own
+      # GITHUB_TOKEN cannot read them: these two steps need a token with read
+      # access there, supplied as the REPARTO_READ_TOKEN secret. Without it the
+      # checkouts fail and the harness's fail-closed missing-checkout error is
+      # what the log shows — deliberately, since a silently skipped leg is the
+      # shape of gap this whole check exists to remove.
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          repository: DocentesTools/reparto-docente-m8
+          ref: ${{ env.REPARTO_SERVICE_REF }}
+          token: ${{ secrets.REPARTO_READ_TOKEN || github.token }}
+          path: reparto-docente-m8
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          repository: DocentesTools/astro-reparto-m8
+          ref: ${{ env.REPARTO_PLUGIN_REF }}
+          token: ${{ secrets.REPARTO_READ_TOKEN || github.token }}
+          path: astro-reparto-m8
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+          check-latest: false
+      - name: Install local platform packages in dependency order
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install "ruff==${RUFF_VERSION}"
+          # SDK first so fastapi-m8 resolves the in-workspace SDK, not PyPI.
+          # The db extra is required: auth_sdk_m8.controllers.base imports
+          # sqlalchemy at module load, and fastapi_m8/__init__.py imports it.
+          python -m pip install './auth-sdk-m8[security,fastapi,events,config,observability,db]'
+          python -m pip install './fastapi-m8[db]'
+      - name: Lint the conformance harness
+        run: |
+          python -m ruff check scripts/conformance
+          python -m ruff format --check scripts/conformance
+      - name: Run the conformance harness (matrix + parity + API-key principal)
+        run: python -m scripts.conformance.run_conformance
+      - name: Run the conformance unit tests
+        run: python -m unittest discover -s scripts/conformance/tests -v

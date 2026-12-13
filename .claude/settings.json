@@ -1,5 +1,32 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
-    "allow": []
-  }
+    "allow": [
+      "Bash(pip-audit -r *)",
+      "Bash(bandit -r *)",
+      "Bash(python -m pytest *)",
+      "Bash(ruff format *)",
+      "Bash(ruff format --check *)"
+    ],
+    "deny": [
+      "Read(./.env.local)",
+      "Read(./.env.devcontainer)",
+      "Read(./.claude/settings.local.json)"
+    ],
+    "ask": [
+      "Bash(rm *)",
+      "Bash(git clean *)",
+      "Bash(git reset *)",
+      "Bash(git restore *)",
+      "Bash(git push *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "WebFetch",
+      "Bash(docker compose *)",
+      "Bash(m8-gh pr merge *)",
+      "Bash(gh pr merge *)"
+    ],
+    "defaultMode": "default"
+  },
+  "autoMemoryEnabled": false
 }

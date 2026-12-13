@@ -1,0 +1,9 @@
+{
+  "artifact": "sbom/root-tooling.cdx.json",
+  "component_count": 103,
+  "generator": "scripts/agent_context/generate_root_sbom.py",
+  "generator_sha256": "0ed52fc9296ed65ae65e27c6242667401f97fcc7b1f812cf4565e307d40f4efd",
+  "schema": "CycloneDX-1.6",
+  "sbom_sha256": "33d0c0c246c5fa2a5454d49080e279677c07e066d85f36a025c9801fb694d4d6",
+  "status": "CURRENT_POST_REMEDIATION"
+}

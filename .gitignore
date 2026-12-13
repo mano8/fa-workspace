@@ -1,5 +1,7 @@
 # Ignore every root-level entry by default.
 /*
+!/sbom/
+!/sbom/root-tooling.cdx.json
 
 # Files owned by fa-workspace.
 !/.gitignore
@@ -19,6 +21,10 @@
 
 # Directories owned by fa-workspace.
 
+# Root-only workspace CI. Child repositories own their own workflows.
+!/.github/
+!/.github/**
+
 # Shared tool-neutral workspace truth.
 !/.workspace/
 !/.workspace/**
@@ -29,6 +35,8 @@
 /.workspace/analyse/**
 .workspace/.runtime/
 .workspace/.cache/
+# Raspberry Pi host runbook: real ports, addresses, users and hardware. Local only.
+/.workspace/.rpi-deployment/
 
 # Versioned local safety hooks that reject commits and pushes containing TODO plans.
 !/.githooks/
@@ -58,6 +66,8 @@ CLAUDE.local.md
 !/.claude/README.md
 !/.claude/agents/
 !/.claude/agents/**
+!/.claude/skills/
+!/.claude/skills/**
 
 # DevContainer
 !/.devcontainer/
@@ -71,3 +81,8 @@ CLAUDE.local.md
 !/scripts/
 !/scripts/**
 !/docs/
+
+# Python build artifacts. Without these, the un-ignored /scripts/** above tracks
+# every stale __pycache__ produced by running the workspace tooling.
+__pycache__/
+*.py[cod]

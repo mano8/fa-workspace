@@ -107,11 +107,13 @@ Profiles describe available tools and paths; repository lockfiles and metadata s
 
 ### Git safety hooks
 
-The supplied hooks reject commits and pushes that contain files below a `todo/` directory. Enable them once per clone:
+The supplied hooks reject commits and pushes that contain files below a `todo/` directory. The pre-push hook also runs [`scripts/workspace_policy_gate.py`](scripts/workspace_policy_gate.py) on every pushed commit. The gate replays the *Workspace policy lint* CI job in a clean clone, so a push that would fail CI is blocked before it leaves. It needs Python 3.12 and network access the first time it builds its cached tooling environment. Enable the hooks once per clone:
 
 ```bash
 git config core.hooksPath .githooks
 ```
+
+To check a commit without pushing, run `python3 scripts/workspace_policy_gate.py [--commit REV]`. `m8-push` pushes from the broker's own mirror and does not run these hooks, so run the gate before using it.
 
 They are a local safeguard, not a replacement for review. Check `git status` before committing and never push directly to `main`.
 

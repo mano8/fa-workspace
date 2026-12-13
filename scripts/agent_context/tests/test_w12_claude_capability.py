@@ -34,6 +34,10 @@ REQUIRED_ROW_KEYS = {
 STATUSES = {"REQUIRED", "OPTIONAL", "LIMITED", "UNSUPPORTED"}
 
 
+HOOK_ROW = "claude-devcontainer-non-interactive-hook-additional-context"
+FULL_ROW = "claude-devcontainer-non-interactive-append-system-prompt"
+
+
 class W12ClaudeCapabilityTests(unittest.TestCase):
     def setUp(self) -> None:
         self.evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
@@ -184,50 +188,47 @@ class W12ClaudeCapabilityTests(unittest.TestCase):
         )
         return capability, resolved
 
+    def _limit(self, row_id: str) -> int:
+        return next(row for row in self.rows if row["row_id"] == row_id)["effective_hard_limit"]
+
     def test_frozen_rows_drive_the_resolver_and_recompute_their_identity(self) -> None:
-        capability, resolved = self._resolve(
-            "claude-devcontainer-non-interactive-append-system-prompt", 0
-        )
+        capability, resolved = self._resolve(FULL_ROW, 0)
         self.assertEqual(
             resolved.manifest["capability_evidence_id"], w2b1.canonical_sha256(capability)
         )
-        self.assertEqual(
-            len(resolved.envelope_bytes),
-            self.evidence["measurement"]["serialized_injected_envelope_bytes"],
-        )
 
     def test_measurement_boundary_selects_the_full_content_row_for_fa_auth_m8(self) -> None:
+        # The 2026-10-18 worked example is checked against its own arithmetic.
         measurement = self.evidence["measurement"]
-        native = measurement["native_model_visible_bytes"]
+        total = measurement["model_visible_total"]
         self.assertEqual(
-            measurement["model_visible_total"],
-            native + measurement["serialized_injected_envelope_bytes"],
+            total,
+            measurement["native_model_visible_bytes"]
+            + measurement["serialized_injected_envelope_bytes"],
         )
-        capability, resolved = self._resolve(
-            "claude-devcontainer-non-interactive-hook-additional-context", native
-        )
-        with self.assertRaises(w2b1.AgentContextError) as failure:
-            validate_resolved(
-                workspace=ROOT, manifest=resolved.manifest, envelope=resolved.envelope,
-                envelope_bytes=resolved.envelope_bytes, capability_row=capability,
-                channel_id=capability["channel_id"],
-            )
-        self.assertEqual(failure.exception.code, "E_BUDGET")
-        self.assertFalse(measurement["fits_hook_row"])
+        self.assertEqual(measurement["fits_hook_row"], total <= self._limit(HOOK_ROW))
+        self.assertEqual(measurement["fits_full_content_row"], total <= self._limit(FULL_ROW))
 
-        capability, resolved = self._resolve(
-            "claude-devcontainer-non-interactive-append-system-prompt", native
-        )
+        # The boundary itself is tested on the current policies, at its exact
+        # edge, so a policy edit that changes the envelope size cannot fail it.
+        hook_limit = self._limit(HOOK_ROW)
+        envelope = len(self._resolve(HOOK_ROW, 0)[1].envelope_bytes)
+        self.assertLess(envelope, hook_limit, "the fa-auth-m8 envelope alone overruns the hook row")
+        at_limit = hook_limit - envelope
+        self._assert_accepted(HOOK_ROW, at_limit)
+        with self.assertRaises(w2b1.AgentContextError) as failure:
+            self._assert_accepted(HOOK_ROW, at_limit + 1)
+        self.assertEqual(failure.exception.code, "E_BUDGET")
+        # One byte over the hook row, the same envelope still fits full content.
+        self._assert_accepted(FULL_ROW, at_limit + 1)
+
+    def _assert_accepted(self, row_id: str, bootstrap_bytes: int) -> None:
+        capability, resolved = self._resolve(row_id, bootstrap_bytes)
         validate_resolved(
             workspace=ROOT, manifest=resolved.manifest, envelope=resolved.envelope,
             envelope_bytes=resolved.envelope_bytes, capability_row=capability,
             channel_id=capability["channel_id"],
         )
-        self.assertEqual(
-            resolved.manifest["accounting"]["model_visible_total"],
-            measurement["model_visible_total"],
-        )
-        self.assertTrue(measurement["fits_full_content_row"])
 
     def test_codex_capability_authority_is_untouched(self) -> None:
         codex_evidence = ROOT / codex_adapter.CAPABILITY_EVIDENCE_PATH

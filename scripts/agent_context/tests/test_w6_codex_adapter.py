@@ -77,6 +77,10 @@ class W6CodexAdapterTests(unittest.TestCase):
         }), encoding="utf-8")
         self.evidence = self.root / "evidence.md"
         self.evidence.write_text("frozen evidence\n", encoding="utf-8")
+        # Stands in for /.dockerenv, outside the fixture's git tree, so the
+        # adapter logic is exercised on any host; the real guard is tested below.
+        self.container = Path(self.temporary.name) / "dockerenv"
+        self.container.write_text("", encoding="utf-8")
         self.home = self.root / "codex-home"
         self.home.mkdir()
         (self.home / "config.toml").write_text(
@@ -130,6 +134,10 @@ class W6CodexAdapterTests(unittest.TestCase):
         binary.write_bytes(b"fixture Codex executable")
         return patch.multiple(
             "agent_context.codex_adapter",
+            CONTAINER_MARKER=self.container,
+            # A frozen clock: native evidence carries a captured_at to the
+            # second, so two resolutions across a second boundary would differ.
+            _timestamp=lambda: "2026-07-20T00:00:00Z",
             CAPABILITY_EVIDENCE_PATH="evidence.md",
             CAPABILITY_EVIDENCE_SHA256=hashlib.sha256(self.evidence.read_bytes()).hexdigest(),
             EXPECTED_CODEX_VERSION="codex-cli fixture",
@@ -149,6 +157,18 @@ class W6CodexAdapterTests(unittest.TestCase):
         self.assertEqual(resolved.manifest["entries"][2]["path"], "AGENTS.md")
         self.assertEqual(resolved.manifest["entries"][3]["repository_id"], "repo-a")
         self.assertEqual(resolved.manifest["repositories"], ["repo-a"])
+
+    def test_a_host_without_the_container_marker_fails_before_any_client_use(self) -> None:
+        self.container.unlink()
+        with (
+            self._patches(),
+            patch.dict(os.environ, {"CODEX_HOME": str(self.home)}),
+            self.assertRaisesRegex(w2b1.AgentContextError, "E_UNSUPPORTED_MODE"),
+        ):
+            self._adapter().resolve_single_repository(
+                workspace_root=self.root, repository_id="repo-a",
+            )
+        self.assertEqual((self.version_calls, self.exec_calls), (0, 0))
 
     def test_exact_transport_handoff_uses_kernel_receipt_and_thread_identity(self) -> None:
         with self._patches(), patch.dict(os.environ, {"CODEX_HOME": str(self.home)}):

@@ -2,6 +2,7 @@
 set -eu
 
 zero_oid='0000000000000000000000000000000000000000'
+gate_oids=''
 
 while read -r local_ref local_oid remote_ref remote_oid; do
   [ "$local_oid" = "$zero_oid" ] && continue
@@ -14,6 +15,21 @@ while read -r local_ref local_oid remote_ref remote_oid; do
 
   if printf '%s\n' "$changed_paths" | git check-ignore --no-index --stdin -q; then
     echo "Push blocked: $local_ref contains ignored files." >&2
+    exit 1
+  fi
+
+  case " $gate_oids " in
+    *" $local_oid "*) ;;
+    *) gate_oids="$gate_oids $local_oid" ;;
+  esac
+done
+
+# Run the Workspace policy lint job on every pushed commit, in a clean clone,
+# exactly as CI will: a push that would turn CI red is blocked here instead.
+gate="$(git rev-parse --show-toplevel)/scripts/workspace_policy_gate.py"
+for oid in $gate_oids; do
+  if ! python3 "$gate" --commit "$oid"; then
+    echo "Push blocked: the Workspace policy lint job fails on $oid (see above)." >&2
     exit 1
   fi
 done

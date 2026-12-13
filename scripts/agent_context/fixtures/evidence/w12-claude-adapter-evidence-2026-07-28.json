@@ -397,7 +397,7 @@
     {
       "path": "scripts/agent_context/tests/test_w12_claude_adapter.py",
       "role": "offline fail-closed, selection, lifecycle, and reproduction coverage",
-      "sha256": "ef4be29562b423e7e4e7f42f834c6536a10faef0fe865dcd172a8389a77d1e47"
+      "sha256": "aa933f0d6c40311862dd6844c9319f6c153ac6fb8d35d45dc61434f38823bdfb"
     }
   ]
 }

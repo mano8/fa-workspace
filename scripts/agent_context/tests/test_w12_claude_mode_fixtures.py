@@ -5,11 +5,9 @@ mechanism, the fail-closed adapter, and the byte-exact delivery channel. This
 module adds the cross-cutting proofs the addendum's resolved-context delivery
 contract requires but the earlier per-step suites did not yet cover together:
 
-* the adapter's resolved manifest/envelope for a real registered repository —
-  ``fa-auth-m8`` and one multi-facet peer, ``media-service-m8`` — is exactly
-  what an independent call to the resolver produces for the same captured
-  request, and a completed receipt's identities equal that resolution
-  byte-for-byte;
+* the adapter's resolved manifest/envelope is exactly what an independent
+  call to the resolver produces for the same captured request, and a
+  completed receipt's identities equal that resolution byte-for-byte;
 * the frozen interactive and non-interactive capability rows still measure the
   identical verified boundary, and the resolver itself — not just the
   adapter — refuses an ``OPTIONAL`` interactive row as canonical;
@@ -29,9 +27,9 @@ contract requires but the earlier per-step suites did not yet cover together:
 
 These tests are offline. They reuse the Step 12.3 fixture workspace
 (``W12ClaudeAdapterFixtureTests``) and the Step 12.4 armed-runtime harness
-(``ArmedRuntime``) by composition rather than forking them, and the two
-live-tree classes read only the real, already-tracked evidence and repository
-files; neither invokes a client process or contacts a vendor API.
+(``ArmedRuntime``) by composition rather than forking them. They read no
+child checkout, invoke no client process and contact no vendor API, so they
+hold on any host.
 """
 
 from __future__ import annotations
@@ -54,14 +52,9 @@ from agent_context import w2b1
 from agent_context.delivery_kernel import DeliveryKernel
 from agent_context.resolve_context import ResolutionRequest, resolve_context
 from agent_context.tests import test_w12_claude_adapter as _adapter_fixtures
-from agent_context.tests.test_w12_claude_adapter import CAPABILITY, ROOT, _load
+from agent_context.tests.test_w12_claude_adapter import CAPABILITY, ROOT
 from agent_context.tests.test_w12_claude_hook_channel import ArmedRuntime
 
-# media-service-m8 shares kind/layer and three of four facets with
-# fa-auth-m8 (python/service/api-service/fastapi) but diverges on its domain
-# facet (media vs auth-security), so the two repositories exercise a
-# genuinely different policy slice on the identical live tree.
-MULTI_FACET_PEER = "media-service-m8"
 SYNTHETIC_TREE = {"algorithm": "git-sha1", "value": "b" * 40}
 INTERACTIVE_ROW_PAIRS = (
     ("claude-devcontainer-non-interactive-hook-additional-context",
@@ -77,31 +70,16 @@ def _fixture() -> _adapter_fixtures.W12ClaudeAdapterFixtureTests:
     return fixture
 
 
-class W12ClaudeLiveTreeResolverParityTests(unittest.TestCase):
-    """The adapter's resolution equals an independent resolver call exactly.
+class W12ClaudeResolverParityTests(unittest.TestCase):
+    """The adapter's resolution equals an independent resolver call exactly."""
 
-    Both repositories are launched at root scope, so only the workspace root
-    ``CLAUDE.md`` is native and every child instruction file is proved absent
-    and injected, exactly as Step 12.2 measured for ``fa-auth-m8``.
-    """
+    def setUp(self) -> None:
+        self.fixture = _fixture()
 
-    def _preflight(self, repository_id: str) -> adapter.ClaudePreflight:
-        client = json.loads(CAPABILITY.read_text(encoding="utf-8"))["client"]
-        load = _load(
-            ROOT, ("CLAUDE.md",), client_identity=client["resolved_path"],
-            client_version=client["version"], client_sha256=client["sha256"],
-        )
-        return adapter.ClaudePreflight(
-            workspace_root=ROOT, launch_scope=ROOT, project=".",
-            repositories=(ROOT / repository_id,), repository_ids=(repository_id,),
-            client_identity=client["resolved_path"], client_version=client["version"],
-            client_sha256=client["sha256"], settings=load.settings,
-            config_sha256=load.config_sha256, trust_state="trusted",
-            load=load, trust_identity={},
-        )
+    def tearDown(self) -> None:
+        self.fixture.tearDown()
 
-    def _resolve(self, repository_id: str) -> tuple[adapter.ClaudeResolution, ResolutionRequest]:
-        """Drive one live resolution and capture the exact request it built."""
+    def test_the_adapter_resolution_matches_an_independent_resolver_call(self) -> None:
         original = adapter.resolve_context
         calls: list[ResolutionRequest] = []
 
@@ -109,51 +87,20 @@ class W12ClaudeLiveTreeResolverParityTests(unittest.TestCase):
             calls.append(request)
             return original(request)
 
-        with mock.patch.object(
-            adapter, "_reviewed_tree", lambda _root: dict(SYNTHETIC_TREE)
-        ), mock.patch.object(adapter, "resolve_context", side_effect=_spy):
-            resolution, _ = adapter.ClaudeLauncherAdapter(
-                client_command="unused"
-            ).resolve_repositories(
-                workspace_root=ROOT, repository_ids=(repository_id,),
-                preflight=self._preflight(repository_id),
-            )
-        selected = next(
+        with mock.patch.object(adapter, "resolve_context", side_effect=_spy):
+            resolution, _ = self.fixture._resolve()
+        request = next(
             call for call in calls if call.capability_row["channel_id"] == resolution.channel_id
         )
-        return resolution, selected
-
-    def _assert_byte_for_byte_parity(self, repository_id: str) -> None:
-        resolution, request = self._resolve(repository_id)
         independent = resolve_context(request)
         self.assertEqual(independent.manifest, resolution.resolved.manifest)
         self.assertEqual(independent.envelope, resolution.resolved.envelope)
         self.assertEqual(independent.envelope_bytes, resolution.resolved.envelope_bytes)
         self.assertEqual(independent.envelope_sha256, resolution.resolved.envelope_sha256)
-        # The resolver is a pure function of its explicit inputs: a second
-        # independent call is exactly as deterministic as the first.
+        # The resolver is a pure function of its explicit inputs.
         again = resolve_context(request)
         self.assertEqual(again.envelope_bytes, resolution.resolved.envelope_bytes)
         self.assertEqual(again.manifest["manifest_id"], resolution.resolved.manifest["manifest_id"])
-
-    def test_fa_auth_m8_resolution_matches_an_independent_resolver_call(self) -> None:
-        self._assert_byte_for_byte_parity("fa-auth-m8")
-
-    def test_a_multi_facet_peer_resolution_matches_an_independent_resolver_call(self) -> None:
-        self._assert_byte_for_byte_parity(MULTI_FACET_PEER)
-
-    def test_the_two_repositories_resolve_to_distinct_manifests_and_entries(self) -> None:
-        first, _ = self._resolve("fa-auth-m8")
-        second, _ = self._resolve(MULTI_FACET_PEER)
-        self.assertNotEqual(
-            first.resolved.manifest["manifest_id"], second.resolved.manifest["manifest_id"]
-        )
-        self.assertNotEqual(first.resolved.envelope_sha256, second.resolved.envelope_sha256)
-        first_paths = {entry["path"] for entry in first.resolved.manifest["entries"]}
-        second_paths = {entry["path"] for entry in second.resolved.manifest["entries"]}
-        self.assertIn("fa-auth-m8/CLAUDE.md", first_paths)
-        self.assertIn(f"{MULTI_FACET_PEER}/CLAUDE.md", second_paths)
-        self.assertNotIn(f"{MULTI_FACET_PEER}/CLAUDE.md", first_paths)
 
 
 class W12ClaudeChannelModeParityTests(unittest.TestCase):

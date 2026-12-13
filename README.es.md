@@ -106,11 +106,13 @@ Los perfiles indican las herramientas y rutas disponibles; los lockfiles y metad
 
 ### Hooks de seguridad Git
 
-Los hooks incluidos rechazan commits y pushes que contienen archivos bajo un directorio `todo/`. Actívalos una vez por clon:
+Los hooks incluidos rechazan commits y pushes que contienen archivos bajo un directorio `todo/`. El hook pre-push también ejecuta [`scripts/workspace_policy_gate.py`](scripts/workspace_policy_gate.py) en cada commit enviado. El script reproduce el job de CI *Workspace policy lint* en un clon limpio, así que un push que haría fallar la CI se bloquea antes de salir. Requiere Python 3.12, y acceso a la red la primera vez para crear su entorno de herramientas en caché. Actívalos una vez por clon:
 
 ```bash
 git config core.hooksPath .githooks
 ```
+
+Para comprobar un commit sin enviarlo: `python3 scripts/workspace_policy_gate.py [--commit REV]`. `m8-push` envía desde el espejo del broker y no ejecuta estos hooks: ejecuta el script antes de usarlo.
 
 Son una protección local, no sustituyen la revisión. Consulta `git status` antes de confirmar y no hagas push directo a `main`.
 

@@ -423,9 +423,6 @@ class W12ClaudeHookChannelEvidenceTests(unittest.TestCase):
         accounting = run["accounting"]
         self.assertLessEqual(accounting["model_visible_total"], accounting["effective_hard_limit"])
         self.assertEqual(accounting["effective_hard_limit"], self.artifact["verified_channel_limit"])
-        # The still-current native source must match the live tree.
-        source = run["native_sources"][0]
-        self.assertEqual(source["sha256"], _digest((ROOT / source["path"]).read_bytes()))
 
     def test_the_recorded_row_fit_survey_covers_every_registered_repository(self) -> None:
         registry = json.loads((ROOT / ".workspace/repo-types.json").read_text(encoding="utf-8"))

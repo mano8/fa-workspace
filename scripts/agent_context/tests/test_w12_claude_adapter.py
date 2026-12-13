@@ -34,6 +34,7 @@ from agent_context import claude_native_evidence as native
 from agent_context import claude_repo_launcher, w2b1
 from agent_context.codex_adapter import CommandResult
 from agent_context.delivery_kernel import DeliveryKernel
+from agent_context.tests.env_gates import require_child_checkouts
 
 ROOT = Path(__file__).resolve().parents[3]
 EVIDENCE_DIR = "scripts/agent_context/fixtures/evidence"
@@ -831,6 +832,8 @@ class W12ClaudeFrozenClassificationTests(unittest.TestCase):
         self.evidence = json.loads(NATIVE_EVIDENCE.read_text(encoding="utf-8"))
         # The frozen fit/overrun demonstration names its own subject repository.
         self.subject = self.evidence["classification_repository"]
+        # The frozen record classifies the live child checkout's instructions.
+        require_child_checkouts(self, self.subject)
         self.scope = next(
             item for item in self.evidence["scopes"] if item["scope_id"] == "workspace-root"
         )
@@ -1044,7 +1047,9 @@ class W12ClaudeTrackedSourceTests(unittest.TestCase):
             )
         self.assertEqual(
             subprocess.run(
-                ["git", "-C", str(ROOT), "check-ignore", "-q", ".workspace/.runtime"], check=False
+                # The trailing slash names the directory, so a fresh checkout
+                # where it does not exist yet still matches the directory rule.
+                ["git", "-C", str(ROOT), "check-ignore", "-q", ".workspace/.runtime/"], check=False
             ).returncode,
             0,
         )

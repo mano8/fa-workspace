@@ -54,6 +54,7 @@ from agent_context import w2b1
 from agent_context.delivery_kernel import DeliveryKernel
 from agent_context.resolve_context import ResolutionRequest, resolve_context
 from agent_context.tests import test_w12_claude_adapter as _adapter_fixtures
+from agent_context.tests.env_gates import require_child_checkouts
 from agent_context.tests.test_w12_claude_adapter import CAPABILITY, ROOT, _load
 from agent_context.tests.test_w12_claude_hook_channel import ArmedRuntime
 
@@ -84,6 +85,10 @@ class W12ClaudeLiveTreeResolverParityTests(unittest.TestCase):
     ``CLAUDE.md`` is native and every child instruction file is proved absent
     and injected, exactly as Step 12.2 measured for ``fa-auth-m8``.
     """
+
+    def setUp(self) -> None:
+        # Both resolutions read the live child checkouts' instruction files.
+        require_child_checkouts(self, "fa-auth-m8", MULTI_FACET_PEER)
 
     def _preflight(self, repository_id: str) -> adapter.ClaudePreflight:
         client = json.loads(CAPABILITY.read_text(encoding="utf-8"))["client"]

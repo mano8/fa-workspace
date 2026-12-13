@@ -28,6 +28,7 @@ from agent_context.delivery_kernel import (
 )
 from agent_context.resolve_context import ResolutionRequest, resolve_context
 from agent_context.shared_validation import validate_resolved
+from agent_context.tests.env_gates import child_of, require_child_checkouts
 
 ROOT = Path(__file__).resolve().parents[3]
 EVIDENCE = ROOT / "scripts/agent_context/fixtures/evidence/w12-claude-native-load-evidence-2026-10-18.json"
@@ -326,10 +327,17 @@ class W12ClaudeNativeEvidenceFreezeTests(unittest.TestCase):
         self.assertEqual(self.evidence["mechanism"]["in_band_mechanism"], "unavailable")
         self.assertIn("model self-report", self.evidence["mechanism"]["rejected_mechanisms"])
 
+    def _require_checkout_of(self, *paths: str) -> None:
+        """Skip the current subtest while a child these paths live in is not checked out."""
+        require_child_checkouts(self, *sorted({
+            child for child in (child_of(path) for path in paths) if child is not None
+        }))
+
     def test_every_proven_and_absent_source_still_hashes_the_same(self) -> None:
         for scope in self.evidence["scopes"]:
             for source in scope["native_sources"]:
                 with self.subTest(scope=scope["scope_id"], path=source["path"]):
+                    self._require_checkout_of(source["path"])
                     raw = (ROOT / source["path"]).read_bytes()
                     self.assertEqual(source["source_bytes"], len(raw))
                     self.assertEqual(source["source_sha256"], hashlib.sha256(raw).hexdigest())
@@ -340,6 +348,7 @@ class W12ClaudeNativeEvidenceFreezeTests(unittest.TestCase):
             self.assertEqual(scope["external_labels"], [])
         for source in self.evidence["proved_absent"]:
             with self.subTest(path=source["path"]):
+                self._require_checkout_of(source["path"])
                 self.assertEqual(
                     source["sha256"], hashlib.sha256((ROOT / source["path"]).read_bytes()).hexdigest()
                 )
@@ -439,6 +448,7 @@ class W12ClaudeNativeEvidenceFreezeTests(unittest.TestCase):
         self.assertEqual(len(self.evidence["classification"]), 4)
         for record in self.evidence["classification"]:
             with self.subTest(variant=record["variant"], row=record["row_id"]):
+                self._require_checkout_of(*(entry["path"] for entry in record["entries"]))
                 capability, resolved = self._resolve(record)
                 self.assertEqual(resolved.manifest["manifest_id"], record["manifest_id"])
                 self.assertEqual(resolved.envelope_sha256, record["envelope_sha256"])

@@ -29,7 +29,7 @@
   "resumable_state": "COMPLETED",
   "schema_version": 1,
   "sha256": {
-    ".workspace/README.md": "d331393b0da83df06c7a8db0e1846f82e1ddb74143e869f80e2255b01e2384e5",
+    ".workspace/README.md": "bd922823004fefc4b62328f9d443dedffc8e0ba6bb8bcf8ade4cb5b85818316a",
     "AGENTS.md": "8b6b743d234696de8fa2b78285d12121cb6d6a747da286a692f037b74e2d07d1",
     "CLAUDE.md": "6c22c0ee7741a7ab2b3c3ad7e44cdf07a24f7183d790549c827d9ae0bfdd51e1",
     "scripts/agent_context/README.md": "16c8c49060e097ccc9292556c7af39eda497e3d0a197a44fa239bdfa986f9110",

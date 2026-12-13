@@ -46,6 +46,9 @@ from agent_context.trust_identity import build_trust_identity
 
 MARKER_NAME = ".m8-workspace-root"
 MARKER_VALUE = "m8-workspace-v2\n"
+# Only the devcontainer mode is evidence-backed. A module constant, like the
+# Claude adapter's, so fixtures can stand in for the container marker.
+CONTAINER_MARKER = Path("/.dockerenv")
 CAPABILITY_EVIDENCE_PATH = (
     "scripts/agent_context/fixtures/evidence/capability-evidence-2026-07-19.md"
 )
@@ -375,7 +378,7 @@ class CodexDeliveryAdapter:
         self, *, root: Path, repository_ids: tuple[str, ...],
         authorization_trust_store: Path | None = None,
     ) -> tuple[tuple[Path, ...], CodexNativeInspection]:
-        if not Path("/.dockerenv").is_file():
+        if not CONTAINER_MARKER.is_file():
             _fail("E_UNSUPPORTED_MODE", "only the evidence-backed devcontainer mode is canonical")
         evidence = root / CAPABILITY_EVIDENCE_PATH
         if _sha256(evidence) != CAPABILITY_EVIDENCE_SHA256:

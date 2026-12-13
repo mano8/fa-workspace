@@ -22,7 +22,8 @@
       "Bash(curl *)",
       "Bash(wget *)",
       "WebFetch",
-      "Bash(docker compose *)"
+      "Bash(docker compose *)",
+      "Bash(gh pr merge)"
     ],
     "defaultMode": "default"
   },

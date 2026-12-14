@@ -142,6 +142,13 @@ Resume only when the user says the release is out, then verify it yourself
 (registry read-back, pulled image `__version__`, npm `dist-tags.latest`) before
 pinning it anywhere. Never pin an unpublished version.
 
+After each release is read back, update its row in
+`.workspace/context/version-sources.md` from that evidence, in the same
+session. Do not save the rows for Phase 7: the human asked on 2026-12-14
+that the workspace version matrix follow every new release. The workspace
+change still needs its own authorization. Phase 7 then only checks that
+the matrix is complete.
+
 ### Env sync (Phase 4)
 
 For every key in the env diff and every inheritor in the doc's inheritance
@@ -152,7 +159,8 @@ operator-local files that need the key instead.
 
 ### Close
 
-1. Phase 7: update `version-sources.md` from read-back evidence only.
+1. Phase 7: check that `version-sources.md` has a row for every release of
+   the cascade, each written from read-back evidence only (see *Gates*).
 2. Pull each touched repository's `main` (ask first if a checkout has local
    changes), then re-run the checker with no `--set`: every working tree now
    carries its new version. The cascade is closed when it reports nothing;

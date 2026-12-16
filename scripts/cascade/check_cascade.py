@@ -37,8 +37,10 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 WORKTREE = "WORKTREE"
+# "data" and "db_data" are container volumes (a stack's database files, owned
+# by the container's user): they never state a pin, and are often unreadable.
 SKIP_DIRS = frozenset(
-    {".git", ".venv", "venv", "node_modules", "dist", "build", "__pycache__", "data"}
+    {".git", ".venv", "venv", "node_modules", "dist", "build", "__pycache__", "data", "db_data"}
 )
 
 # Authoritative version source per repository (version-sources.md).
@@ -188,7 +190,11 @@ def walk_files(root: Path) -> Iterator[Path]:
     """Yield files under root, skipping dependency and build directories."""
     if not root.is_dir():
         return
-    for path in sorted(root.iterdir()):
+    try:
+        entries = sorted(root.iterdir())
+    except OSError as error:
+        raise CascadeError(f"cannot read {root}: {error.strerror}") from error
+    for path in entries:
         if path.is_dir():
             if path.name not in SKIP_DIRS:
                 yield from walk_files(path)

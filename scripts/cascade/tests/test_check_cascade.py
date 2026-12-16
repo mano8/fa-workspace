@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -167,6 +168,22 @@ class ConsistencyTests(CascadeWorkspace):
     def test_unknown_override_is_an_error(self) -> None:
         with self.assertRaises(cascade.CascadeError):
             cascade.consistency(self.root, {"not-a-repo": "1.0.0"})
+
+    def test_container_volumes_are_not_walked(self) -> None:
+        stale = "    image: tepochtli/fa-auth-m8:1.0.0\n"
+        self.write("fa-ui-m8/docker_compose/dev_ui_m8/db_data/18/stale.yml", stale)
+        self.write("fa-ui-m8/docker_compose/dev_ui_m8/data/stale.yml", stale)
+        self.assertEqual(cascade.consistency(self.root, {}), [])
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads every directory")
+    def test_unreadable_directory_is_a_read_error(self) -> None:
+        locked = self.root / "fa-ui-m8/docker_compose/dev_ui_m8/pgdata"
+        locked.mkdir(parents=True)
+        locked.chmod(0)
+        self.addCleanup(locked.chmod, 0o700)
+        with self.assertRaisesRegex(cascade.CascadeError, "cannot read .*pgdata"):
+            cascade.consistency(self.root, {})
+        self.assertEqual(cascade.main(["--workspace", str(self.root)]), 2)
 
 
 class SettingsFieldTests(unittest.TestCase):

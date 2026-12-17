@@ -50,6 +50,10 @@ execution-order plan's `X14` layer-2 release (`2.8.0`), and `astro-media-m8`,
 `2.2.6`, `2.3.6`). `prompt-engine-m8` `2.2.6` and `reparto-docente-m8` `2.2.7`,
 published 2026-12-16 and read back in that plan's `X11`, had not been
 recorded; their rows now carry that read-back.
+On 2026-12-18 every row of the `fa-auth-m8` 2.5.x cascade was re-read from
+`origin` tags and the registries (PyPI, Docker Hub, npm) for the
+execution-order plan's `X15`, and the cascade is recorded in *The
+`fa-auth-m8` 2.5.x cascade* below; nothing had moved.
 
 `prompt-engine-m8` `2.0.0` → `2.1.0` was corrected in the same pass for a
 different reason: this table had been **contradicting the two tables below it**,
@@ -1893,6 +1897,90 @@ Every release below was read back before anything pinned it:
     operator asks (`N130`);
   - real `auth.env` files need `TRUSTED_PROXY_IPS=<addr>/32`. It was added by
     key name to `ai-gateway-m8/docker_compose/vault_kv_m8/auth.env`.
+
+### The `fa-auth-m8` 2.5.x cascade (2026-12-08 to 2026-12-17)
+
+The account-lifecycle plan's OAuth release `RO` (`S1FA` and `C4`), with
+three later patches of the same root folded in, not stacked:
+- **`2.5.0` (`RO`):** `auth-sdk-m8` 3.4.0 → `fastapi-m8` 4.8.0 →
+  `fa-auth-m8` 2.5.0, then the four `fastapi-m8` consumers.
+- **`2.5.1` (D1, red-team `R20`):** it repins `auth-sdk-m8` 3.4.1 and
+  `fastapi-m8` 4.8.1 (the `hide_input_in_errors` patch). Ledger
+  `2026-12-15-auth-sdk-m8-3.4.1-cascade.md`.
+- **`2.5.2` (`D-X13-3`):** a cancelled Google consent answers `303` to
+  `#auth_error`, not `422`. Ledger `2026-12-16-fa-auth-m8-2.5.2-cascade.md`.
+
+The media release `RO` waited for is `media-service-m8` 4.0.0 (D2, media
+plan `T36f`), on `media-worker-m8` 1.0.5 → 1.0.7. The walk is ordered by the
+execution-order plan (`X07`–`X15`). Ledger for the whole cascade:
+`.workspace/plans/stack/todo/2026-12-08-fa-auth-m8-2.5.0-cascade.md`.
+
+Every release below was read back before anything pinned it, and every tag
+was re-read on 2026-12-18:
+- **Libraries:** PyPI's version JSON, with the wheel and sdist hashes in
+  the table above.
+- **Images:** the Docker Hub tag digest, pulled by digest, with
+  `__version__` read in the container.
+- **Plugins:** npm `latest` from the dist-tags endpoint, `gitHead` equal to
+  the tag, SLSA provenance, and the tarball sha512 equal to the registry's
+  `integrity`.
+
+| Repository | Version | Tag = `main` merge | What it carries |
+| --- | --- | --- | --- |
+| `auth-sdk-m8` | `3.4.0` | `c02c956` (PR #109) | OAuth provider ids as an open set; `full_name` and `avatar` normalized (`S1FA`, `C4`) |
+| `fastapi-m8` | `4.8.0` | `539e389` (PR #58) | `auth-sdk-m8>=3.4.0,<4.0.0`; `COMPAT_MATRIX` `4.8` |
+| `fa-auth-m8` | `2.5.0` | `8a1c75a` (PR #158) | the OAuth release; one migration per compose chain; image `sha256:5f9a0685…` |
+| `prompt-engine-m8` | `2.2.5` | `d2e76d3` (PR #67) | stack pins `fa-auth-m8` 2.5.0; image `sha256:5a3240c4…` |
+| `reparto-docente-m8` | `2.2.6` | `f32149c` (PR #56, `DocentesTools`) | same; image `sha256:9dfeab60…` |
+| `auth-sdk-m8` | `3.4.1` | `4af68ad` (PR #112) | `hide_input_in_errors=True` |
+| `fastapi-m8` | `4.8.1` | `cf0df5e` (PR #59) | `auth-sdk-m8>=3.4.1,<4.0.0`; `COMPAT_MATRIX` `4.8` floor `3.4.1` |
+| `fa-auth-m8` | `2.5.1` | `2f94456` (PR #160) | `R20`, on `auth-sdk-m8` 3.4.1; image `sha256:89224b8f…` |
+| `media-worker-m8` | `1.0.5` / `1.0.6` / `1.0.7` | `27bd7c6` / `232f5c5` / `15dc965` (PRs #29, #32, #34) | the `imgtools_m8` 2.2.0 repin, the `*_FILE` secrets (`T36g`), `hide_input_in_errors`; stacks pin 1.0.7 |
+| `media-service-m8` | `4.0.0` | `8dd1e40` (PR #64) | `T36`, `T36a`, `T36c`, `T36d`; stacks pin `fa-auth-m8` 2.5.1 and worker 1.0.7; on `fastapi-m8` 4.8.1; image `sha256:692f2006…` |
+| `prompt-engine-m8` | `2.2.6` | `084288d` (PR #71) | stack pins `fa-auth-m8` 2.5.1; on `fastapi-m8` 4.8.1; image `sha256:74664780…` |
+| `reparto-docente-m8` | `2.2.7` | `a1f59be` (PR #61, `DocentesTools`) | same; image `sha256:21e88697…` |
+| `ai-gateway-m8` | `0.3.0` | `78e729e` (PRs #57, #59) | stacks pin `fa-auth-m8` 2.5.1; on `fastapi-m8` 4.8.1; image `sha256:84a81931…` |
+| `fa-auth-m8` | `2.5.2` | `52001d0` (PR #164, fix #162) | `D-X13-3`; no migration, no settings key; image `sha256:ac2f5a2b…` |
+| `astro-auth-m8` | `2.8.0` | `974cfa6` (PR #52) | `U0`, the #50 logout bearer, `S1FA`, `C4`; tested `2.5.2`, floor `2.4.0` |
+| `astro-media-m8` | `2.4.0` | `f6b20dd` (PR #35) | range `>=2.0.0 <5.0.0`, tested `4.0.0`, auth peer `^2.8.0` |
+| `astro-prompt-m8` | `2.2.6` | `8cab3cb` (PR #38) | tested `2.2.6`, auth peer `^2.8.0` |
+| `astro-reparto-m8` | `2.3.6` | `12f6ffe` (PR #20, `DocentesTools`) | tested `2.2.7`, auth peer `^2.8.0` |
+
+- **`fa-auth-m8` 2.5.0 in `media-service-m8`:** the repin (PR #39,
+  `5670bd9`) shipped in no release of its own. It rode `4.0.0`, which pins
+  2.5.1.
+- **Stack-only `2.5.2` repins, under `[Unreleased]`** (the human's choice,
+  2026-12-17; no image moves):
+  - `media-service-m8` #66 (`a368e07`);
+  - `prompt-engine-m8` #73 (`aa6da4f`);
+  - `reparto-docente-m8` #63 (`95db232`);
+  - `ai-gateway-m8` #61 (`7ce2fd4`).
+- **`astro-ui-m8`** had no change of its own, so `1.5.4` stays (`X14`
+  layer 1 skipped).
+- **`fa-ui-m8`** (never published):
+  - PR #87 (`fea1ac0`) pins `media-worker-m8` 1.0.7;
+  - PR #91 (`0d7865b`, closes #90) pins `fa-auth-m8` 2.5.2 and
+    `media-service-m8` 4.0.0 in `dev_ui_m8` and `hardened_ui_m8`;
+  - its `app/` floors `astro-auth-m8` `^2.8.0` and the optional
+    `astro-media-m8` `^2.4.0`, `astro-prompt-m8` `^2.2.6` and
+    `astro-reparto-m8` `^2.3.6`, and overrides `css-what` `^8.1.0`.
+- **`css-what`:** `astro-auth-m8` overrides it to `^8.1.0` on `main`
+  (#54, `e0fbcbb`). npm ignores a dependency's `overrides`, so there was no
+  release.
+- **Conformance** (`X15`): `SDK_REF` / `FASTAPI_REF` / `ISSUER_REF` and
+  `EXPECTED_*_VERSION` moved from `3.3.0` / `4.7.0` / `2.4.0` to `3.4.1` /
+  `4.8.1` / `2.5.2`, and the reparto refs from `v2.2.5` / `v2.3.5` to
+  `v2.2.7` / `v2.3.6`. The harness passes 154/154 with each child exported
+  at those tags, and its 42 unit tests pass.
+- **Checker** (`X15`, no `--set`, every child exported at `origin/main`): it
+  reports only the `[operator-local]` `rpi_server` pins. Two false positives
+  were fixed in `check_cascade.py`:
+  - the mechanism map was read from the dated prose above the table;
+  - a `:3.0.x` series in a README history line was read as a pin.
+- **Operator-local, not delivered by any commit:** `rpi_server/docente_reparto`
+  still pins `fa-auth-m8` 2.3.0 and `reparto-docente-m8` 2.2.4 (`N130`).
+- **Open, outside these records:** the zepy redeploy and the `S1FA` proof
+  (`X16`, `RO` step 9), and the `2.5.2` consent-cancel re-run (`X13a` step 4).
 
 ## One documented read command per mechanism
 

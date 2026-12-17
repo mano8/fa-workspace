@@ -29,17 +29,18 @@ permissions:
 
 env:
   # Must match EXPECTED_*_VERSION in scripts/conformance/local_package_matrix.py.
-  # The published platform matrix (moved 2026-12-07 from 3.1.0 / 4.2.1 / 2.0.0).
-  SDK_REF: v3.3.0
-  FASTAPI_REF: v4.7.0
-  ISSUER_REF: v2.4.0
+  # The published platform matrix (moved 2026-12-17 from 3.3.0 / 4.7.0 / 2.4.0;
+  # 2026-12-07 from 3.1.0 / 4.2.1 / 2.0.0).
+  SDK_REF: v3.4.1
+  FASTAPI_REF: v4.8.1
+  ISSUER_REF: v2.5.2
   # The reparto seam (§13.2a): the plugin's declared contract table is compared
   # with the service's tracked served-API-surface artifact. Both sides tracked
   # the three-stage line's branches until it was released; both branch tips are
   # now inside published tags (service v2.2.2+, plugin v2.3.2+), so both pin
   # their newest release, like ISSUER_REF. They move when either side releases.
-  REPARTO_SERVICE_REF: v2.2.5
-  REPARTO_PLUGIN_REF: v2.3.5
+  REPARTO_SERVICE_REF: v2.2.7
+  REPARTO_PLUGIN_REF: v2.3.6
   RUFF_VERSION: 0.16.0
 
 jobs:

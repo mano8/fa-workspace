@@ -14,8 +14,8 @@ checksum-verified fixture matrix (`FIXTURE-01`).
 ## What it proves
 
 1. **Local-package matrix (dependency order).** `auth_sdk_m8` → `fastapi_m8` →
-   `fa-auth-m8`/examples resolve at the intended versions (SDK `3.3.0`, fastapi
-   `4.7.0`, issuer `2.4.0`), each import is *version-identical* to the
+   `fa-auth-m8`/examples resolve at the intended versions (SDK `3.4.1`, fastapi
+   `4.8.1`, issuer `2.5.2`), each import is *version-identical* to the
    in-workspace source of truth, and each declared dependency floor admits the
    installed platform version. A shadowing copy at a different version, a
    drifted version, or an excluding floor fails closed.
@@ -108,7 +108,7 @@ release cascade moves them in its Phase 7.
 
 The reparto seam adds two more checkouts, `REPARTO_SERVICE_REF` and
 `REPARTO_PLUGIN_REF`. They tracked the three-stage line's branches until it was
-released; both now pin published tags (`v2.2.5` and `v2.3.5`), moved when
+released; both now pin published tags (`v2.2.7` and `v2.3.6`), moved when
 either side releases. Both repositories live in the `DocentesTools` organisation,
 so those two steps read a `REPARTO_READ_TOKEN` secret; the job's own
 `GITHUB_TOKEN` has no access there. Without the secret the checkouts fail and

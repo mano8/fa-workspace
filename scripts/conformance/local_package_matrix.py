@@ -30,13 +30,14 @@ from pathlib import Path
 from scripts.conformance import CheckResult, ConformanceError
 
 #: Intended workspace versions: the published platform matrix (moved
-#: 2026-12-07 from the 2026-07-31 matrix, §90 evidence).
+#: 2026-12-17 from 3.3.0 / 4.7.0 / 2.4.0, after the fa-auth-m8 2.5.x cascade;
+#: before that 2026-12-07, from the 2026-07-31 matrix, §90 evidence).
 #: ``scripts/conformance/tests`` asserts each entry still equals the version the
 #: corresponding repository declares, so a bump that forgets this harness fails
 #: as a stale-matrix error rather than as a confusing resolution mismatch.
-EXPECTED_SDK_VERSION = "3.3.0"
-EXPECTED_FASTAPI_VERSION = "4.7.0"
-EXPECTED_ISSUER_VERSION = "2.4.0"
+EXPECTED_SDK_VERSION = "3.4.1"
+EXPECTED_FASTAPI_VERSION = "4.8.1"
+EXPECTED_ISSUER_VERSION = "2.5.2"
 
 #: Where each platform package declares its own version, relative to the
 #: workspace root. Used for the version-identity check below.

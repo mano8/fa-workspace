@@ -11,8 +11,16 @@ When the child configuration exposes these tools, run formatting, linting,
 type checking, tests/coverage, and security scanning through the configured
 interpreter. Typical commands are `ruff format .`, `ruff check .`,
 `mypy . --ignore-missing-imports`, the configured `pytest` coverage command,
-and `bandit -r . --severity-level medium`; the child's configuration owns the
-exact gate.
+`bandit -r . --severity-level medium`, and the `lizard` complexity step of the
+child's CI `lint` job; the child's configuration owns the exact gate.
+
+Run the `lizard` step before every pull request, as CI does. It applies
+Codacy's Lizard limits (cyclomatic complexity 10, 50 lines of code per
+function, docstrings included) to the paths the child's `.codacy.yml` does
+not exclude, so a function that would fail Codacy fails locally first.
+`whitelizard.txt` lists only the functions that were over the limits when
+the gate was added: split a new or growing function rather than adding it,
+and delete a line once its function is refactored under the limits.
 
 Resolve failures in this order: formatting, typing, then linting. Read full
 line context before changing a typing failure; use the exact structured type,

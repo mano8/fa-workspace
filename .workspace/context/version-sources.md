@@ -1756,7 +1756,7 @@ re-export, floor `>=3.3.0`). Both are published and read back:
 - `fa-auth-m8` `2.3.0` followed (PR #151, tag `v2.3.0` = `fea3f8e`, image pulled
   and read back the same day), and the consumer services and
   the front end follow it in the cascade ledger
-  (`.workspace/plans/stack/todo/2026-12-06-auth-sdk-m8-3.3.0-cascade.md`).
+  (`.workspace/plans/stack/done/2026-12-06-auth-sdk-m8-3.3.0-cascade.md`).
 
 On the same day, before those rows move, the whole matrix was re-read from
 the registries, because the map and the published table still showed the
@@ -1851,7 +1851,7 @@ account-lifecycle plan, `R1`. Its cascade (`R1C`) walked
 [dependency cascade](dependency-cascade.md) Phases 5–7, with no SDK or
 fastapi release. The plugin order was corrected the same day:
 `astro-ui-m8` → `astro-auth-m8` → the siblings → `fa-ui-m8`. Ledger:
-`.workspace/plans/stack/todo/2026-12-07-fa-auth-m8-2.4.0-cascade.md`.
+`.workspace/plans/stack/done/2026-12-07-fa-auth-m8-2.4.0-cascade.md`.
 
 Every release below was read back before anything pinned it:
 - **Images:** pulled. Each `__version__` was read in the container with
@@ -1913,7 +1913,7 @@ three later patches of the same root folded in, not stacked:
 The media release `RO` waited for is `media-service-m8` 4.0.0 (D2, media
 plan `T36f`), on `media-worker-m8` 1.0.5 → 1.0.7. The walk is ordered by the
 execution-order plan (`X07`–`X15`). Ledger for the whole cascade:
-`.workspace/plans/stack/todo/2026-12-08-fa-auth-m8-2.5.0-cascade.md`.
+`.workspace/plans/stack/done/2026-12-08-fa-auth-m8-2.5.0-cascade.md`.
 
 Every release below was read back before anything pinned it, and every tag
 was re-read on 2026-12-18:

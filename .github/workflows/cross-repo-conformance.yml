@@ -29,10 +29,11 @@ permissions:
 
 env:
   # Must match EXPECTED_*_VERSION in scripts/conformance/local_package_matrix.py.
-  # The published platform matrix (moved 2026-12-17 from 3.3.0 / 4.7.0 / 2.4.0;
-  # 2026-12-07 from 3.1.0 / 4.2.1 / 2.0.0).
-  SDK_REF: v3.4.1
-  FASTAPI_REF: v4.8.1
+  # The published platform matrix (moved 2026-12-24 from 3.4.1 / 4.8.1, the
+  # issuer unchanged; 2026-12-17 from 3.3.0 / 4.7.0 / 2.4.0; 2026-12-07 from
+  # 3.1.0 / 4.2.1 / 2.0.0).
+  SDK_REF: v3.6.1
+  FASTAPI_REF: v4.9.0
   ISSUER_REF: v2.5.2
   # The reparto seam (§13.2a): the plugin's declared contract table is compared
   # with the service's tracked served-API-surface artifact. Both sides tracked
@@ -114,7 +115,8 @@ jobs:
           # SDK first so fastapi-m8 resolves the in-workspace SDK, not PyPI.
           # The db extra is required: auth_sdk_m8.controllers.base imports
           # sqlalchemy at module load, and fastapi_m8/__init__.py imports it.
-          python -m pip install './auth-sdk-m8[security,fastapi,events,config,observability,db]'
+          # fastapi-m8 4.9 also requires the issuer extra.
+          python -m pip install './auth-sdk-m8[security,fastapi,events,config,observability,db,issuer]'
           python -m pip install './fastapi-m8[db]'
       - name: Lint the conformance harness
         run: |
